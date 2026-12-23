@@ -12,6 +12,7 @@ import { dailyLivingCostEstimate } from "@/game/engine/life";
 import { CA_ANNUAL_FEE, CA_NAME, estimateTaxSummary } from "@/game/engine/ca";
 import { BankingExtras, FilteredBankStatement } from "./BankingExtras";
 import { ThrillsCard } from "./ThrillsCard";
+import { FlexCard } from "./FlexCard";
 import { computeNetWorth, computeStageNumber, formatINR, formatClock, getDateString, STAGES } from "@/game/utils";
 import { pushBackHandler } from "@/lib/native";
 import { isUnlocked, tabFeature } from "@/game/progression";
@@ -24,6 +25,8 @@ const APPS = [
   { id: "messages", label: "Messages", icon: MessageCircle, bg: "from-emerald-400 to-green-600", mode: "native" },
   { id: "pulse", label: "Feed", icon: HeartHandshake, bg: "from-rose-500 to-purple-600", mode: "native" },
   { id: "banking", label: "Banking", icon: Landmark, bg: "from-blue-500 to-indigo-700", mode: "native" },
+  { id: "tax", label: "Tax & CA", icon: Wallet, bg: "from-amber-500 to-orange-700", mode: "native" },
+  { id: "arena", label: "Arena", icon: Sparkles, bg: "from-fuchsia-500 to-emerald-600", mode: "native" },
   { id: "email", label: "Mail", icon: Mail, bg: "from-sky-400 to-blue-600", mode: "native" },
   { id: "calendar", label: "Calendar", icon: Calendar, bg: "from-red-500 to-rose-600", mode: "native" },
   { id: "news", label: "News", icon: Newspaper, bg: "from-slate-500 to-slate-700", mode: "native" },
@@ -324,6 +327,12 @@ export default function PhoneOverlay({
                       ))}
                     </SectionCard>
 
+                    <BankingExtras state={state} onAction={onAction} />
+                  </div>
+                )}
+
+                {app === "tax" && (
+                  <div className="space-y-3">
                     {(() => {
                       const tax = estimateTaxSummary(state);
                       const alreadyFiled = state.ca.taxHistory.some((f) => f.year === tax.year);
@@ -337,13 +346,13 @@ export default function PhoneOverlay({
                           </div>
                           <p className="text-[11px] text-slate-400">
                             {state.ca.hired
-                              ? `${CA_NAME} optimizes deductions (~22% legal tax savings).`
+                              ? `${CA_NAME} optimizes deductions (~22% legal tax savings + 80G charity).`
                               : `Hire ${CA_NAME} (${formatINR(CA_ANNUAL_FEE)}/yr from bank) to save ~22% on annual ITR and boost credit score.`}
                           </p>
                           <div className="grid grid-cols-2 gap-2 text-[12px] bg-white/5 rounded-xl p-2.5">
                             <div><span className="text-slate-400 block text-[11px]">Est. Income (Y{tax.year})</span><span className="text-white font-bold font-mono-num">{formatINR(tax.estimatedIncome, true)}</span></div>
                             <div><span className="text-slate-400 block text-[11px]">Tax Payable</span><span className={`font-bold font-mono-num ${tax.taxPayable > 0 ? "text-amber-300" : "text-emerald-300"}`}>{formatINR(tax.taxPayable)}</span></div>
-                            {tax.deductionSaved > 0 && <div className="col-span-2 text-[11px] text-emerald-300">CA deduction savings: {formatINR(tax.deductionSaved)}</div>}
+                            {tax.deductionSaved > 0 && <div className="col-span-2 text-[11px] text-emerald-300">CA + 80G savings: {formatINR(tax.deductionSaved)}</div>}
                           </div>
                           <div className="flex gap-2">
                             {state.ca.hired ? (
@@ -355,7 +364,7 @@ export default function PhoneOverlay({
                               {alreadyFiled ? `Year ${tax.year} Filed` : `File ITR (Year ${tax.year})`}
                             </button>
                           </div>
-                          {state.ca.taxHistory.slice(0, 3).map((f) => (
+                          {state.ca.taxHistory.slice(0, 5).map((f) => (
                             <div key={f.year} className="flex justify-between text-[11px] text-slate-300 bg-white/5 rounded-lg px-2.5 py-1.5">
                               <span>Year {f.year} • Day {f.day}{f.withCa ? " • CA" : ""}</span>
                               <span className="font-mono-num font-bold text-white">{formatINR(f.taxPaid)}</span>
@@ -364,8 +373,25 @@ export default function PhoneOverlay({
                         </SectionCard>
                       );
                     })()}
+                    <SectionCard className="space-y-2">
+                      <h4 className="text-[13px] font-bold text-white">80G Charity & Compliance</h4>
+                      <button onClick={() => onAction("CHARITY_DONATE", { amount: 5000 })} className="w-full py-2 rounded-xl bg-emerald-400/20 border border-emerald-400/35 text-emerald-100 text-[12px] font-bold">Donate ₹5,000 to Charity (80G Tax Break)</button>
+                      <p className="text-[11px] text-slate-400">Total 80G donated: {formatINR(state.thrills.charityTotal)}</p>
+                      {state.businesses.length > 0 && (
+                        <button onClick={() => onAction("GST_FILE")} className="w-full py-2 rounded-xl bg-sky-400 text-slate-950 text-[12px] font-bold">File Business GST Return (from Bank)</button>
+                      )}
+                      {state.extras.taxNotice && (
+                        <button onClick={() => onAction("TAX_NOTICE_SETTLE")} className="w-full py-2 rounded-xl bg-rose-400 text-slate-950 text-[12px] font-bold">
+                          Settle Tax Notice ({formatINR(state.ca.hired ? Math.round(state.extras.taxNotice.amount * 0.6) : state.extras.taxNotice.amount)})
+                        </button>
+                      )}
+                    </SectionCard>
+                  </div>
+                )}
 
-                    <BankingExtras state={state} onAction={onAction} />
+                {app === "arena" && (
+                  <div className="space-y-3">
+                    <FlexCard state={state} />
                     <ThrillsCard state={state} onAction={onAction} />
 
                     <SectionCard>

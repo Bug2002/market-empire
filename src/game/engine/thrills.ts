@@ -347,4 +347,21 @@ export function dailyThrillsTick(s: GameState) {
       pushNotification(s, { title: `Rival Overtaken!`, body: `You passed ${r.name} (${r.city}) on the Billionaire Leaderboard!`, app: "Thrills", kind: "ACHIEVEMENT", targetTab: "banking" });
     }
   }
+
+  // Seasonal events: Diwali bonus, Union Budget Day, Year-End Gala
+  const doy = s.day % 365;
+  if (doy === 210) {
+    moveBank(s, 5000, "Diwali festive bonus");
+    s.happiness = Math.min(100, s.happiness + 12);
+    addNews(s, { title: "Happy Diwali! Markets glow as festive bonus hits Shakti Bank", summary: "₹5,000 festive bonus credited to your bank account.", impact: 0.08, sentiment: "POSITIVE", category: "MARKET" });
+    pushNotification(s, { title: "Happy Diwali!", body: "₹5,000 festive bonus credited to Shakti Bank. +12 Happiness!", app: "Market Empire", kind: "ACHIEVEMENT", targetTab: "banking" });
+  } else if (doy === 300) {
+    addNews(s, { title: "Union Budget Day! High market volatility expected", summary: "Traders brace for tax & sector swings across NSE and Crypto.", impact: 0.14, sentiment: "NEUTRAL", category: "MACRO" });
+    pushNotification(s, { title: "Union Budget Day", body: "Big market swings ahead — check your Arena options & holdings!", app: "Trading", kind: "STOCK", targetTab: "markets" });
+  } else if (doy === 0 && s.day >= 365) {
+    s.reputation = Math.min(1000, s.reputation + 20);
+    s.followers += 2000;
+    addNews(s, { title: `Year-End Gala: ${s.playerName} completes another year in Market Empire!`, summary: `Net worth stands at ${formatINR(playerNw, true)}.`, impact: 0.05, sentiment: "POSITIVE", category: "MARKET" });
+    pushNotification(s, { title: "Year-End Award Gala", body: "+20 Reputation & +2,000 followers for completing another year!", app: "Market Empire", kind: "ACHIEVEMENT", targetTab: "banking" });
+  }
 }
