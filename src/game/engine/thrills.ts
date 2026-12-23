@@ -294,6 +294,50 @@ export function runBoardroomDecision(s: GameState, choice: "SERIES_A" | "DUBAI" 
   return { ok: true, message: `Burn rate trimmed at ${biz.name}. Saved ₹50,000 & lowered monthly overhead.` };
 }
 
+// ==================== LUXURY CONCIERGE SERVICES ====================
+
+export const LUXURY_SERVICES = [
+  { id: "chef", name: "Private Chef & Gourmet Meal", cost: 18000, desc: "+30 Energy, +14 Happiness, −12 Stress" },
+  { id: "chauffeur", name: "Personal Chauffeur for the Week", cost: 35000, desc: "−25 Stress, +10 Happiness, +6 Rep" },
+  { id: "spa", name: "5-Star Spa & Wellness Retreat", cost: 45000, desc: "Full 100% Energy, 0 Stress, +18 Happiness" },
+  { id: "jet", name: "Private Jet Weekend Escape", cost: 250000, desc: "+25 Happiness, +25 Rep, +3K Followers" },
+  { id: "yacht", name: "VIP Yacht Party (Goa / Dubai)", cost: 500000, desc: "+45 Rep, +8K Followers, Headline!" },
+] as const;
+
+export function buyLuxuryService(s: GameState, serviceId: string): { ok: boolean; message: string } {
+  const svc = LUXURY_SERVICES.find((x) => x.id === serviceId);
+  if (!svc) return { ok: false, message: "Luxury service not found." };
+  const err = spendBank(s, svc.cost, `Luxury Concierge: ${svc.name}`);
+  if (err) return { ok: false, message: err };
+
+  if (svc.id === "chef") {
+    s.energy = Math.min(100, s.energy + 30);
+    s.happiness = Math.min(100, s.happiness + 14);
+    s.stress = Math.max(0, s.stress - 12);
+  } else if (svc.id === "chauffeur") {
+    s.stress = Math.max(0, s.stress - 25);
+    s.happiness = Math.min(100, s.happiness + 10);
+    s.reputation = Math.min(1000, s.reputation + 6);
+  } else if (svc.id === "spa") {
+    s.energy = 100;
+    s.stress = 0;
+    s.happiness = Math.min(100, s.happiness + 18);
+    s.reputation = Math.min(1000, s.reputation + 4);
+  } else if (svc.id === "jet") {
+    s.happiness = Math.min(100, s.happiness + 25);
+    s.reputation = Math.min(1000, s.reputation + 25);
+    s.followers += 3000;
+    addNews(s, { title: `${s.playerName} spotted boarding a private jet for a weekend getaway`, summary: `Luxury lifestyle sparks buzz across social feeds.`, impact: 0.03, sentiment: "POSITIVE", category: "MARKET" });
+  } else if (svc.id === "yacht") {
+    s.happiness = Math.min(100, s.happiness + 25);
+    s.reputation = Math.min(1000, s.reputation + 45);
+    s.followers += 8000;
+    addNews(s, { title: `${s.playerName} hosts exclusive VIP Yacht Party for founders & investors`, summary: `Big names attend as net worth climbs.`, impact: 0.05, sentiment: "POSITIVE", category: "MARKET" });
+  }
+  pushNotification(s, { title: svc.name, body: `${svc.desc}. Paid ${formatINR(svc.cost)} from Shakti Bank.`, app: "Arena", kind: "ACHIEVEMENT", targetTab: "banking" });
+  return { ok: true, message: `Enjoyed ${svc.name}! (${svc.desc})` };
+}
+
 // ==================== DAILY TICK ====================
 
 export function dailyThrillsTick(s: GameState) {

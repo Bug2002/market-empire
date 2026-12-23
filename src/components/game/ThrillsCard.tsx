@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import type { GameState } from "@/game/types";
 import { computeNetWorth, formatINR } from "@/game/utils";
 import { PROPERTY_MAP } from "@/game/data/lifestyle";
+import { LUXURY_SERVICES } from "@/game/engine/thrills";
 import { SectionCard } from "./ui";
 
 type ActionFn = (type: string, extra?: Record<string, any>) => void;
@@ -150,6 +151,29 @@ export function ThrillsCard({ state, onAction }: { state: GameState; onAction: A
           })}
         </SectionCard>
       )}
+
+      {/* Luxury Concierge Services (Feel Rich) */}
+      <SectionCard className="space-y-2 border-amber-400/25 bg-gradient-to-br from-slate-900 to-amber-950/25">
+        <div className="flex items-center justify-between">
+          <h4 className="text-[13px] font-bold text-amber-200">Luxury Concierge (Bank)</h4>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">VIP</span>
+        </div>
+        <div className="space-y-1.5">
+          {LUXURY_SERVICES.map((svc) => (
+            <button
+              key={svc.id}
+              onClick={() => onAction("LUXURY_SERVICE", { serviceId: svc.id })}
+              className="w-full flex items-center justify-between gap-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-2 text-left transition"
+            >
+              <div className="min-w-0">
+                <p className="text-[12px] font-bold text-white truncate">{svc.name}</p>
+                <p className="text-[10px] text-slate-400">{svc.desc}</p>
+              </div>
+              <span className="text-[11px] font-extrabold font-mono-num text-amber-300 shrink-0">{formatINR(svc.cost, true)}</span>
+            </button>
+          ))}
+        </div>
+      </SectionCard>
 
       {/* Rival Billionaire Leaderboard */}
       <SectionCard className="space-y-2">

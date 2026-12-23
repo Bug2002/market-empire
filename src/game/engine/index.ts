@@ -132,6 +132,7 @@ import {
 } from "./extras";
 import {
   applyIpo,
+  buyLuxuryService,
   buyOptionBet,
   dailyThrillsTick,
   defaultThrills,
@@ -727,6 +728,7 @@ function runAction(inputState: GameState, action: GameAction): DispatchResponse 
       const valid = c === "SERIES_A" || c === "DUBAI" || c === "PRODUCT" ? c : "COST";
       return wrap(runBoardroomDecision(state, valid));
     }
+    case "LUXURY_SERVICE": return wrap(buyLuxuryService(state, String(action.serviceId)));
     case "IMPORT_STATE": {
       const incoming = action.save as GameState | undefined;
       if (!incoming || typeof incoming.day !== "number") return wrap({ ok: false, message: "Invalid save file." });
