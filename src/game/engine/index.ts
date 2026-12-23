@@ -130,6 +130,16 @@ import {
   spendCreditCard,
   toggleInsurance,
 } from "./extras";
+import {
+  applyIpo,
+  buyOptionBet,
+  dailyThrillsTick,
+  defaultThrills,
+  donateCharity,
+  placeAuctionBid,
+  resolveFlashEvent,
+  sendMoneyToMaa,
+} from "./thrills";
 import { buyTools, dailyHeat, guessCode, hireLawyer, listFile, quitHack, startHack, tickDarkWeb, withdrawDark } from "./hacking";
 import { billSignals, buySignal, changePower, cancelRenewal, reconcileSignals, sellAllAuto, setAuto, setMarkets, setPayout, subscribe, tickSignals } from "./signals";
 import { advanceMissions, FEATURE_NAMES, lockedFeature, recordAction, unlockLevel } from "../progression";
@@ -188,6 +198,7 @@ export function createInitialState(playerName = "Aarav Patel", saveKey = DEFAULT
     bankLog: [],
     ca: { hired: false, name: CA_NAME, feeAnnual: CA_ANNUAL_FEE, lastFiledDay: 0, taxHistory: [] },
     extras: defaultExtras(),
+    thrills: defaultThrills(),
     hack: { wins: 0, tools: 0, heat: 0, wallet: 0, sold: 0, files: [], ready: {}, job: null, last: null },
     longTerm: { monthly: 0, nextDay: 0, earned: 0, startedDay: 0, holdings: [] },
     startingCapital: 38000,
@@ -412,6 +423,7 @@ export function hydrateState(raw: GameState): GameState {
   merged.mining = { ...def.mining, ...(raw?.mining || {}) };
   merged.ca = { ...def.ca, ...(raw?.ca || {}), taxHistory: Array.isArray(raw?.ca?.taxHistory) ? raw.ca.taxHistory : [] };
   merged.extras = { ...defaultExtras(), ...(raw?.extras || {}), sips: Array.isArray(raw?.extras?.sips) && raw.extras.sips.length ? raw.extras.sips : defaultExtras().sips };
+  merged.thrills = { ...defaultThrills(merged), ...(raw?.thrills || {}), ipos: Array.isArray(raw?.thrills?.ipos) ? raw.thrills.ipos : defaultThrills(merged).ipos, options: Array.isArray(raw?.thrills?.options) ? raw.thrills.options : [], ownedCollectibles: Array.isArray(raw?.thrills?.ownedCollectibles) ? raw.thrills.ownedCollectibles : [], rivals: Array.isArray(raw?.thrills?.rivals) && raw.thrills.rivals.length ? raw.thrills.rivals : defaultThrills(merged).rivals };
   merged.mining.landValue = merged.mining.landValue || 0;
   merged.mining.btcBlockReward = merged.mining.btcBlockReward || 3.125;
   merged.valuesProfile = raw?.valuesProfile || def.valuesProfile;
@@ -441,6 +453,7 @@ function onNewDay(state: GameState) {
   dailyHeat(state);
   dailyCaCheck(state);
   dailyExtrasTick(state);
+  dailyThrillsTick(state);
   dailyMiningUpkeep(state);
   if (state.day % 7 === 0) tickStartupsWeekly(state);
   if (state.day % 30 === 0) {
@@ -693,6 +706,12 @@ function runAction(inputState: GameState, action: GameAction): DispatchResponse 
     case "GST_FILE": return wrap(fileBusinessGst(state));
     case "TAX_NOTICE_SETTLE": return wrap(settleTaxNotice(state));
     case "CHALLENGE_CLAIM": return wrap(claimChallenge(state));
+    case "FLASH_CHOICE": return wrap(resolveFlashEvent(state, action.choice === "B" ? "B" : "A"));
+    case "IPO_APPLY": return wrap(applyIpo(state, String(action.ipoId), Number(action.lots || 1)));
+    case "OPTION_BUY": return wrap(buyOptionBet(state, String(action.symbol), action.side === "PUT" ? "PUT" : "CALL", Number(action.premium)));
+    case "AUCTION_BID": return wrap(placeAuctionBid(state, Number(action.bid)));
+    case "SEND_MAA": return wrap(sendMoneyToMaa(state, Number(action.amount)));
+    case "CHARITY_DONATE": return wrap(donateCharity(state, Number(action.amount)));
     case "IMPORT_STATE": {
       const incoming = action.save as GameState | undefined;
       if (!incoming || typeof incoming.day !== "number") return wrap({ ok: false, message: "Invalid save file." });

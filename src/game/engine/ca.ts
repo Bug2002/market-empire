@@ -33,7 +33,8 @@ export function estimateTaxSummary(s: GameState): TaxSummary {
 
   // Subtract already-deducted TDS/capital gains taxes so player isn't double taxed heavily
   const netBase = Math.max(0, Math.round(baseTax - s.taxesPaidTotal * 0.5));
-  const deductionSaved = s.ca.hired ? Math.round(netBase * 0.22) : 0;
+  const charityBreak = Math.round((s.thrills?.charityTotal ?? 0) * 0.15);
+  const deductionSaved = Math.min(netBase, (s.ca.hired ? Math.round(netBase * 0.22) : 0) + charityBreak);
   const taxPayable = Math.max(0, netBase - deductionSaved);
   const caFee = s.ca.hired ? 0 : 0; // annual retainer paid separately when hiring
   return {

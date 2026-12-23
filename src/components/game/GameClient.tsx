@@ -522,6 +522,21 @@ export default function GameClient() {
               <HelpCircle size={18} className="text-sky-300" />
               <div><p className="text-[13px] font-bold text-white">How to play</p><p className="text-[11px] text-slate-400">The basics, and a short guide to everything you have opened</p></div>
             </button>
+            <button
+              onClick={() => {
+                const bridge = (window as unknown as { MarketEmpireNative?: { checkUpdate?: () => void } }).MarketEmpireNative;
+                if (bridge?.checkUpdate) {
+                  bridge.checkUpdate();
+                  pushToast(true, "Checking GitHub for updates...");
+                } else {
+                  pushToast(true, "Latest release available on GitHub.");
+                }
+              }}
+              className="p-3 rounded-xl bg-white/5 border border-white/10 text-left flex items-center gap-3"
+            >
+              <Download size={18} className="text-emerald-300" />
+              <div><p className="text-[13px] font-bold text-white">Check for updates</p><p className="text-[11px] text-slate-400">Check GitHub Releases for a newer APK</p></div>
+            </button>
           </div>
 
           <div className="rounded-xl bg-white/5 p-3 space-y-2">

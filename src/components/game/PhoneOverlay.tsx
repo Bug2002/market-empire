@@ -11,6 +11,7 @@ import { ELECTRONICS, JOB_ROLES } from "@/game/data/lifestyle";
 import { dailyLivingCostEstimate } from "@/game/engine/life";
 import { CA_ANNUAL_FEE, CA_NAME, estimateTaxSummary } from "@/game/engine/ca";
 import { BankingExtras, FilteredBankStatement } from "./BankingExtras";
+import { ThrillsCard } from "./ThrillsCard";
 import { computeNetWorth, computeStageNumber, formatINR, formatClock, getDateString, STAGES } from "@/game/utils";
 import { pushBackHandler } from "@/lib/native";
 import { isUnlocked, tabFeature } from "@/game/progression";
@@ -365,6 +366,7 @@ export default function PhoneOverlay({
                     })()}
 
                     <BankingExtras state={state} onAction={onAction} />
+                    <ThrillsCard state={state} onAction={onAction} />
 
                     <SectionCard>
                       <h4 className="text-[13px] font-bold text-white mb-2">Transaction Ledger</h4>

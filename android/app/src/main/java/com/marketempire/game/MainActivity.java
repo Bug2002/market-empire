@@ -61,6 +61,12 @@ public class MainActivity extends Activity {
                 return WindowInsets.CONSUMED;
             });
         }
+        web.addJavascriptInterface(new Object() {
+            @android.webkit.JavascriptInterface
+            public void checkUpdate() {
+                runOnUiThread(() -> GitHubUpdater.checkAsync(MainActivity.this));
+            }
+        }, "MarketEmpireNative");
         setContentView(root);
         web.loadUrl("https://" + HOST + "/");
         GitHubUpdater.checkAsync(this);

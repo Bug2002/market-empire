@@ -121,9 +121,10 @@ export function computeNetWorth(state: GameState): number {
     state.mining.stakedEth * (state.cryptos.ETH?.price ?? 0) +
     state.mining.stakedSol * (state.cryptos.SOL?.price ?? 0);
   const loans = state.bankLoans.reduce((s, l) => s + l.principal, 0);
+  const collectibles = (state.thrills?.ownedCollectibles || []).reduce((s, c) => s + c.value, 0);
   const propLoans = state.ownedProperties.reduce((s, p) => s + (p.loanPrincipal || 0), 0);
   return Math.round(
-    state.cash + state.bank + state.signals.wallet + state.hack.wallet + posNet + fd + prop + cars + startups + businesses + rigs + agents + landVal + staked + (state.privateJetOwned ? 4420000000 : 0) - loans - propLoans - Object.values(state.positions).reduce((s, p) => s + (p.borrowed ?? 0), 0)
+    state.cash + state.bank + state.signals.wallet + state.hack.wallet + collectibles + posNet + fd + prop + cars + startups + businesses + rigs + agents + landVal + staked + (state.privateJetOwned ? 4420000000 : 0) - loans - propLoans - Object.values(state.positions).reduce((s, p) => s + (p.borrowed ?? 0), 0)
   );
 }
 

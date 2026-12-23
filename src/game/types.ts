@@ -617,7 +617,73 @@ export interface ExtrasState {
   lastBillMonth: number;
 }
 
+export interface FlashEvent {
+  id: string;
+  title: string;
+  body: string;
+  optionA: { label: string; effectText: string };
+  optionB: { label: string; effectText: string };
+  kind: "INSIDER" | "STARTUP_FRIEND" | "CRYPTO_DIP" | "MEDIA" | "FAMILY" | "CHARITY" | "RAID";
+  amount: number;
+  day: number;
+}
+
+export interface IpoListing {
+  id: string;
+  name: string;
+  sector: string;
+  lotPrice: number;
+  lotsApplied: number;
+  listDay: number;
+  status: "OPEN" | "LISTED";
+  resultPct?: number;
+  payout?: number;
+}
+
+export interface OptionBet {
+  id: string;
+  symbol: string;
+  side: "CALL" | "PUT";
+  premium: number;
+  entryPrice: number;
+  expireDay: number;
+  status: "OPEN" | "SETTLED";
+  payout?: number;
+}
+
+export interface AuctionItem {
+  id: string;
+  name: string;
+  category: string;
+  currentBid: number;
+  playerBid: number;
+  endDay: number;
+  status: "OPEN" | "WON" | "LOST";
+}
+
+export interface RivalTrader {
+  id: string;
+  name: string;
+  city: string;
+  netWorth: number;
+  dailyRate: number;
+  passed?: boolean;
+}
+
+export interface ThrillsState {
+  activeEvent: FlashEvent | null;
+  lastEventDay: number;
+  ipos: IpoListing[];
+  options: OptionBet[];
+  auction: AuctionItem | null;
+  ownedCollectibles: { name: string; value: number; day: number }[];
+  rivals: RivalTrader[];
+  maaSentTotal: number;
+  charityTotal: number;
+}
+
 export interface GameState {
+  thrills: ThrillsState;
   extras: ExtrasState;
   ca: CaState;
   hack: HackState;
