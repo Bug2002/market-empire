@@ -27,6 +27,9 @@ export const EXACT_IMAGE_URLS: Record<string, string> = {
   "asus-g16": "https://upload.wikimedia.org/wikipedia/commons/c/c6/ASUS_ROG_Zephyrus_2026-08-15_G14.jpg",
   "alienware-m18": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Alienware_M14x_%282%29.jpg",
   "lenovo-thinkpad-p1": "https://upload.wikimedia.org/wikipedia/commons/b/b1/ThinkPad_P70_%282%29.jpg",
+  "macbook-pro": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Apple_MacBook_Pro_15%22_%282017%29.jpg/960px-Apple_MacBook_Pro_15%22_%282017%29.jpg",
+  "pixel-9": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Pixel_9_%26_Pixel_9_Pro_Hands-On_Impressions_%28ShoAndTech%29_%282160p_24fps_VP9_LQ-160kbit_Opus%29-00.02.08.000.png/960px-Pixel_9_%26_Pixel_9_Pro_Hands-On_Impressions_%28ShoAndTech%29_%282160p_24fps_VP9_LQ-160kbit_Opus%29-00.02.08.000.png",
+  "lenovo-yoga": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Lenovo_Yoga_13_2_in_1_convertible_PC.jpg/960px-Lenovo_Yoga_13_2_in_1_convertible_PC.jpg",
   // Mining rigs (exact type matches)
   "miner-antminer": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Antminer_ASIC_Miner.jpeg",
   "miner-farm": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Bitcoin_mining_farm.jpg",
@@ -35,6 +38,11 @@ export const EXACT_IMAGE_URLS: Record<string, string> = {
   "city-newyork": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Manhattan_from_Weehawken%2C_NJ.jpg/960px-Manhattan_from_Weehawken%2C_NJ.jpg",
   "city-nyc": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Manhattan_from_Weehawken%2C_NJ.jpg/960px-Manhattan_from_Weehawken%2C_NJ.jpg",
   "city-tokyo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Tokyo_Tower%2C_Minato_City.jpg/960px-Tokyo_Tower%2C_Minato_City.jpg",
+  "city-london": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/London_Skyline_from_Waterloo_Bridge%2C_London%2C_UK_-_Diliff.jpg/960px-London_Skyline_from_Waterloo_Bridge%2C_London%2C_UK_-_Diliff.jpg",
+  "city-singapore": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/1_singapore_national_day_parade_2011_fireworks.jpg/960px-1_singapore_national_day_parade_2011_fireworks.jpg",
+  "city-goa": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/The_Terekhol_River_and_Querim_Beach%2C_panoramic_view%2C_Goa%2C_India.jpg/960px-The_Terekhol_River_and_Querim_Beach%2C_panoramic_view%2C_Goa%2C_India.jpg",
+  "city-bengaluru": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/A_photo_of_a_city_scene_in_Bengaluru.jpg/960px-A_photo_of_a_city_scene_in_Bengaluru.jpg",
+  "city-delhi": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/India_Gate_1_%28New_Delhi%29.jpg/960px-India_Gate_1_%28New_Delhi%29.jpg",
 };
 
 /** Returns ONLY the exact matching external URL for an item key (never another item's photo). */

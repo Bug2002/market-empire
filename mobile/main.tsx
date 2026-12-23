@@ -4,7 +4,7 @@ import { applyAction, createInitialState, DEFAULT_SAVE_KEY, hydrateState } from 
 import type { GameState } from "@/game/types";
 import { handleBack } from "@/lib/native";
 
-/** On-device replacement for the web server: same engine, saves in IndexedDB. */
+/** On-device replacement for the web server: same engine, multi-slot saves in IndexedDB. */
 type Ledger = { id: number; day: number; category: string; description: string; amount: number };
 
 const dbp = new Promise<IDBDatabase>((resolve, reject) => {
@@ -32,13 +32,20 @@ async function write(entries: Record<string, unknown>): Promise<void> {
   });
 }
 
-let game: GameState | null = null;
-let ledger: Ledger[] = [];
-async function load(): Promise<GameState> {
-  if (game) return game;
-  const saved = await read<GameState>("save");
-  ledger = (await read<Ledger[]>("ledger")) ?? [];
-  game = saved ? hydrateState(saved) : createInitialState("Aarav Patel", DEFAULT_SAVE_KEY);
+const slotKey = (saveKey: string) => (saveKey === DEFAULT_SAVE_KEY ? "save" : `save:${saveKey}`);
+const ledgerKey = (saveKey: string) => (saveKey === DEFAULT_SAVE_KEY ? "ledger" : `ledger:${saveKey}`);
+
+const games = new Map<string, GameState>();
+const ledgers = new Map<string, Ledger[]>();
+
+async function load(saveKey = DEFAULT_SAVE_KEY): Promise<GameState> {
+  const k = saveKey || DEFAULT_SAVE_KEY;
+  if (games.has(k)) return games.get(k)!;
+  const saved = await read<GameState>(slotKey(k));
+  const led = (await read<Ledger[]>(ledgerKey(k))) ?? [];
+  const game = saved ? hydrateState({ ...saved, saveKey: k }) : createInitialState("Aarav Patel", k);
+  games.set(k, game);
+  ledgers.set(k, led);
   return game;
 }
 
@@ -46,21 +53,30 @@ const realFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   if (url.startsWith("/api/ledger")) {
-    await load();
-    return Response.json({ ok: true, entries: ledger });
+    const u = new URL(url, location.origin);
+    const k = u.searchParams.get("key") || DEFAULT_SAVE_KEY;
+    await load(k);
+    return Response.json({ ok: true, entries: ledgers.get(k) ?? [] });
   }
   if (url.startsWith("/api/game")) {
-    const current = await load();
-    if (init?.method !== "POST") return Response.json({ ok: true, state: current });
-    const { action } = JSON.parse(String(init.body));
-    const result = applyAction(current, action);
-    let nextLedger = action.type === "RESET_GAME" ? [] : ledger;
+    if (init?.method !== "POST") {
+      const u = new URL(url, location.origin);
+      const k = u.searchParams.get("key") || DEFAULT_SAVE_KEY;
+      const current = await load(k);
+      return Response.json({ ok: true, state: current });
+    }
+    const body = JSON.parse(String(init.body));
+    const k = body.saveKey || DEFAULT_SAVE_KEY;
+    const current = await load(k);
+    const result = applyAction(current, body.action);
+    const curLedger = ledgers.get(k) ?? [];
+    let nextLedger = body.action.type === "RESET_GAME" ? [] : curLedger;
     if (result.ok && result.ledger) {
       nextLedger = [{ id: (nextLedger[0]?.id ?? 0) + 1, day: result.state.day, ...result.ledger }, ...nextLedger].slice(0, 150);
     }
-    await write({ save: result.state, ledger: nextLedger });
-    game = result.state;
-    ledger = nextLedger;
+    await write({ [slotKey(k)]: result.state, [ledgerKey(k)]: nextLedger });
+    games.set(k, result.state);
+    ledgers.set(k, nextLedger);
     return Response.json({ ok: result.ok, message: result.message, state: result.state });
   }
   return realFetch(input, init);

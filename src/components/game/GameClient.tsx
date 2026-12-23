@@ -566,6 +566,32 @@ export default function GameClient() {
           </div>
 
           <div className="rounded-xl bg-white/5 p-3 space-y-2">
+            <p className="text-[13px] font-bold text-white">Save Slots (3 Independent Lives)</p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {([
+                [DEFAULT_SAVE_KEY, "Slot 1"],
+                ["empire-slot-2", "Slot 2"],
+                ["empire-slot-3", "Slot 3"],
+              ] as const).map(([key, label]) => {
+                const active = (state.saveKey || DEFAULT_SAVE_KEY) === key;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => {
+                      if (active) return;
+                      localStorage.setItem("me_save_key", key);
+                      location.reload();
+                    }}
+                    className={`py-2 rounded-xl text-[12px] font-bold ${active ? "bg-emerald-400 text-slate-950" : "bg-white/10 text-slate-200"}`}
+                  >
+                    {label}{active ? " •" : ""}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-white/5 p-3 space-y-2">
             <p className="text-[13px] font-bold text-white flex items-center gap-1.5"><Download size={13} className="text-emerald-300" /> Backup / Restore Save</p>
             <p className="text-[11px] text-slate-400">Export your save as JSON before switching phones, or restore a backup anytime.</p>
             <div className="flex gap-2">
