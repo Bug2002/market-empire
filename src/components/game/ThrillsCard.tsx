@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import type { GameState } from "@/game/types";
 import { computeNetWorth, formatINR } from "@/game/utils";
+import { PROPERTY_MAP } from "@/game/data/lifestyle";
 import { SectionCard } from "./ui";
 
 type ActionFn = (type: string, extra?: Record<string, any>) => void;
@@ -105,13 +106,50 @@ export function ThrillsCard({ state, onAction }: { state: GameState; onAction: A
         <h4 className="text-[13px] font-bold text-white">Family & Charity (from Bank)</h4>
         <div className="grid grid-cols-2 gap-2">
           <button onClick={() => onAction("SEND_MAA", { amount: 2500 })} className="py-2 rounded-xl bg-pink-400/20 border border-pink-400/35 text-pink-100 text-[12px] font-bold">Send ₹2,500 to Maa</button>
-          <button onClick={() => onAction("CHARITY_DONATE", { amount: 5000 })} className="py-2 rounded-xl bg-emerald-400/20 border border-emerald-400/35 text-emerald-100 text-[12px] font-bold">Charity ₹5,000 (80G)</button>
+          <button onClick={() => onAction("SEND_MAA", { amount: 10000 })} className="py-2 rounded-xl bg-amber-400/20 border border-amber-400/35 text-amber-100 text-[12px] font-bold">Festive Gift ₹10K</button>
         </div>
+        <button onClick={() => onAction("CHARITY_DONATE", { amount: 5000 })} className="w-full py-2 rounded-xl bg-emerald-400/20 border border-emerald-400/35 text-emerald-100 text-[12px] font-bold">Charity ₹5,000 (80G Tax Break)</button>
         <div className="flex justify-between text-[11px] text-slate-400">
           <span>Sent to Maa: {formatINR(t.maaSentTotal)}</span>
           <span>80G Donated: {formatINR(t.charityTotal)}</span>
         </div>
       </SectionCard>
+
+      {/* Company Boardroom Decisions */}
+      {state.businesses.length > 0 && (
+        <SectionCard className="space-y-2">
+          <h4 className="text-[13px] font-bold text-white">Boardroom Decisions • {state.businesses[0].name}</h4>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button onClick={() => onAction("BOARDROOM_DECISION", { choice: "SERIES_A" })} className="py-2 rounded-xl bg-violet-400 text-slate-950 text-[11px] font-bold">Raise Series A</button>
+            <button onClick={() => onAction("BOARDROOM_DECISION", { choice: "DUBAI" })} className="py-2 rounded-xl bg-sky-400 text-slate-950 text-[11px] font-bold">Expand Dubai</button>
+            <button onClick={() => onAction("BOARDROOM_DECISION", { choice: "PRODUCT" })} className="py-2 rounded-xl bg-emerald-400 text-slate-950 text-[11px] font-bold">New Product</button>
+            <button onClick={() => onAction("BOARDROOM_DECISION", { choice: "COST" })} className="py-2 rounded-xl bg-white/10 text-slate-200 text-[11px] font-bold">Cut Burn</button>
+          </div>
+        </SectionCard>
+      )}
+
+      {/* Real Estate Portfolio Analytics */}
+      {state.ownedProperties.some((p) => p.mode === "BUY") && (
+        <SectionCard className="space-y-2">
+          <h4 className="text-[13px] font-bold text-white">Real Estate Analytics</h4>
+          {state.ownedProperties.filter((p) => p.mode === "BUY").map((op) => {
+            const def = PROPERTY_MAP[op.id];
+            if (!def) return null;
+            const curVal = Math.round(def.buyPrice * (1 + Math.min(1.2, (state.day - op.acquiredDay) * 0.00032)));
+            const netSell = curVal - op.loanPrincipal - Math.round(curVal * 0.02);
+            const yieldPct = def.buyPrice > 0 ? (((op.monthlyRent || 0) * 12) / def.buyPrice) * 100 : 0;
+            return (
+              <div key={op.id} className="rounded-xl bg-white/5 p-2.5 text-[11px] space-y-1">
+                <div className="flex justify-between text-white font-bold"><span>{def.name}</span><span>{formatINR(curVal, true)}</span></div>
+                <div className="flex justify-between text-slate-400">
+                  <span>Loan: {formatINR(op.loanPrincipal, true)} • Yield: {yieldPct.toFixed(1)}%</span>
+                  <span className="text-emerald-300">Net Sell: {formatINR(netSell, true)}</span>
+                </div>
+              </div>
+            );
+          })}
+        </SectionCard>
+      )}
 
       {/* Rival Billionaire Leaderboard */}
       <SectionCard className="space-y-2">

@@ -258,6 +258,42 @@ export function donateCharity(s: GameState, amount: number): { ok: boolean; mess
   return { ok: true, message: `Donated ${formatINR(amt)} from bank! +${rep} Reputation & 80G tax deduction added.` };
 }
 
+// ==================== BOARDROOM DECISIONS ====================
+
+export function runBoardroomDecision(s: GameState, choice: "SERIES_A" | "DUBAI" | "PRODUCT" | "COST"): { ok: boolean; message: string } {
+  const biz = s.businesses[0];
+  if (!biz) return { ok: false, message: "Register a company first to hold a board meeting." };
+  if (choice === "SERIES_A") {
+    const raise = Math.max(500000, Math.round(biz.valuation * 0.2));
+    biz.cash += raise;
+    biz.valuation = Math.round(biz.valuation * 1.18);
+    biz.playerEquityPct = Number((biz.playerEquityPct * 0.88).toFixed(2));
+    addNews(s, { title: `${biz.name} closes Series A round of ${formatINR(raise, true)}!`, summary: `Valuation jumps to ${formatINR(biz.valuation, true)}.`, impact: 0.06, sentiment: "POSITIVE", category: "STARTUP" });
+    return { ok: true, message: `Series A closed! ${formatINR(raise, true)} added to ${biz.name} cash (valuation ${formatINR(biz.valuation, true)}).` };
+  }
+  if (choice === "DUBAI") {
+    const cost = 250000;
+    const err = spendBank(s, cost, `${biz.name} Dubai expansion`);
+    if (err) return { ok: false, message: err };
+    biz.monthlyRevenue = Math.round(biz.monthlyRevenue * 1.25 + 150000);
+    biz.reputation = Math.min(1000, biz.reputation + 15);
+    s.reputation = Math.min(1000, s.reputation + 8);
+    return { ok: true, message: `${biz.name} expanded to Dubai! Revenue & reputation boosted.` };
+  }
+  if (choice === "PRODUCT") {
+    const cost = 150000;
+    const err = spendBank(s, cost, `${biz.name} new product launch`);
+    if (err) return { ok: false, message: err };
+    biz.valuation = Math.round(biz.valuation * 1.15);
+    biz.monthlyRevenue = Math.round(biz.monthlyRevenue * 1.18 + 80000);
+    return { ok: true, message: `New product launched for ${biz.name}! Valuation +15%.` };
+  }
+  // COST
+  biz.officeMonthlyCost = Math.max(15000, Math.round(biz.officeMonthlyCost * 0.85));
+  biz.cash += 50000;
+  return { ok: true, message: `Burn rate trimmed at ${biz.name}. Saved ₹50,000 & lowered monthly overhead.` };
+}
+
 // ==================== DAILY TICK ====================
 
 export function dailyThrillsTick(s: GameState) {

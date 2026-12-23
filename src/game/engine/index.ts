@@ -138,6 +138,7 @@ import {
   donateCharity,
   placeAuctionBid,
   resolveFlashEvent,
+  runBoardroomDecision,
   sendMoneyToMaa,
 } from "./thrills";
 import { dailyRealismTick } from "./realism";
@@ -714,6 +715,11 @@ function runAction(inputState: GameState, action: GameAction): DispatchResponse 
     case "AUCTION_BID": return wrap(placeAuctionBid(state, Number(action.bid)));
     case "SEND_MAA": return wrap(sendMoneyToMaa(state, Number(action.amount)));
     case "CHARITY_DONATE": return wrap(donateCharity(state, Number(action.amount)));
+    case "BOARDROOM_DECISION": {
+      const c = String(action.choice || "COST");
+      const valid = c === "SERIES_A" || c === "DUBAI" || c === "PRODUCT" ? c : "COST";
+      return wrap(runBoardroomDecision(state, valid));
+    }
     case "IMPORT_STATE": {
       const incoming = action.save as GameState | undefined;
       if (!incoming || typeof incoming.day !== "number") return wrap({ ok: false, message: "Invalid save file." });

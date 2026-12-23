@@ -244,6 +244,9 @@ export default function PhoneOverlay({
                         key={n.id}
                         onClick={() => {
                           onAction("MARK_THREAD_READ", { threadId: n.refId || "", notificationId: n.id });
+                          if (n.app === "Tax & CA") { setApp("tax"); return; }
+                          if (n.app === "Thrills" || n.app === "Arena") { setApp("arena"); return; }
+                          if (n.app === "Shakti Bank" || n.targetTab === "banking") { setApp("banking"); return; }
                           onClose();
                           if (n.targetTab) onNavigate(n.targetTab, n.refId);
                         }}
