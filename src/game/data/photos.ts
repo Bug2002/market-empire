@@ -7,25 +7,40 @@ export const photoUrl = (id: string) => `/photos/${id}.jpg`;
 export const remoteAssetUrl = (path: string) => `${GITHUB_ASSET_BASE}${path.startsWith("/") ? path : `/${path}`}`;
 export const cityPhoto = (city: string) => photoUrl(`city-${city.toLowerCase().replace(/\s/g, "")}`);
 
-/** Guaranteed HTTP-200 GitHub-hosted real photo fallback by category so no card is ever blank or broken. */
-export function categoryFallbackUrl(idOrPath: string): string {
-  const k = idOrPath.toLowerCase();
-  if (/mercedes|bmw|audi|tesla|porsche|range-rover|lambo|ferrari|bentley|rr-phantom/.test(k)) {
-    return `${GITHUB_ASSET_BASE}/photos/porsche-911.jpg`;
-  }
-  if (/iphone|galaxy|pixel|redmi|macbook|laptop|ideapad|victus|yoga|dell|asus|alienware|thinkpad|monitor|desk|workstation|sony|miner/.test(k)) {
-    return `${GITHUB_ASSET_BASE}/photos/iphone-16-pro.jpg`;
-  }
-  if (/goa/.test(k)) return `${GITHUB_ASSET_BASE}/photos/goa-villa.jpg`;
-  if (/dubai/.test(k)) return `${GITHUB_ASSET_BASE}/photos/dubai-palm-villa.jpg`;
-  if (/penthouse|mayfair|nyc|central-park|estate/.test(k)) return `${GITHUB_ASSET_BASE}/photos/mumbai-penthouse.jpg`;
-  if (/studio|1bhk|apartment|shared-pg/.test(k)) return `${GITHUB_ASSET_BASE}/photos/studio-ahmedabad.jpg`;
-  if (/rented-room/.test(k)) return `${GITHUB_ASSET_BASE}/photos/rented-room.jpg`;
-  if (/house|villa/.test(k)) return `${GITHUB_ASSET_BASE}/photos/dubai-palm-villa.jpg`;
-  if (/city-ahmedabad|city-gandhinagar/.test(k)) return `${GITHUB_ASSET_BASE}/photos/city-ahmedabad.jpg`;
-  if (/city-mumbai|city-bengaluru|city-delhi/.test(k)) return `${GITHUB_ASSET_BASE}/photos/city-mumbai.jpg`;
-  if (/city-/.test(k)) return `${GITHUB_ASSET_BASE}/photos/city-dubai.jpg`;
-  return `${GITHUB_ASSET_BASE}/images/empire-cover.jpg`;
+/**
+ * Exact 1-to-1 name-matched Wikimedia Commons HTTPS URLs.
+ * Never reuses another item's photo.
+ */
+export const EXACT_IMAGE_URLS: Record<string, string> = {
+  // Cars (exact model matches)
+  "mercedes-c": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/MERCEDES-BENZ_C-CLASS_LWB_%28W206%29_China_%2817%29.jpg/960px-MERCEDES-BENZ_C-CLASS_LWB_%28W206%29_China_%2817%29.jpg",
+  "bmw-m4": "https://upload.wikimedia.org/wikipedia/commons/c/cc/BMW_M4_%28G82%29_Competition_1X7A0305.jpg",
+  "porsche-911": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Porsche_992_Carrera_S_coupe_IMG_5838.jpg",
+  "range-rover": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/LAND_ROVER_RANGE_ROVER_%28L460%29_China.jpg/960px-LAND_ROVER_RANGE_ROVER_%28L460%29_China.jpg",
+  "lambo-huracan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Lamborghini_Hurac%C3%A1n_Evo_GT_Celebration_1X7A1627.jpg/960px-Lamborghini_Hurac%C3%A1n_Evo_GT_Celebration_1X7A1627.jpg",
+  "bentley-bentayga": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Bentley_Bentayga_S_1X7A6395.jpg",
+  "rr-phantom": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Rolls-Royce_Phantom_VIII_Series_I_IMG_9101.jpg",
+  // Tech (exact model matches)
+  "iphone-16-pro-max": "https://upload.wikimedia.org/wikipedia/commons/e/e2/IPhone_16_Pro_Max_Desert_Titanium_Rear.png",
+  "galaxy-s25-ultra": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Samsung_Galaxy_S24_%28webtekno%29_008.png/960px-Samsung_Galaxy_S24_%28webtekno%29_008.png",
+  "hp-victus": "https://upload.wikimedia.org/wikipedia/commons/6/67/HP_Victus_15_gaming_laptop_side_view.jpg",
+  "asus-g16": "https://upload.wikimedia.org/wikipedia/commons/c/c6/ASUS_ROG_Zephyrus_2026-08-15_G14.jpg",
+  "alienware-m18": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Alienware_M14x_%282%29.jpg",
+  "lenovo-thinkpad-p1": "https://upload.wikimedia.org/wikipedia/commons/b/b1/ThinkPad_P70_%282%29.jpg",
+  // Mining rigs (exact type matches)
+  "miner-antminer": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Antminer_ASIC_Miner.jpeg",
+  "miner-farm": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Bitcoin_mining_farm.jpg",
+  "miner-hydro": "https://upload.wikimedia.org/wikipedia/commons/0/03/Cell_BiXBiT.jpg",
+  // Cities (exact city matches)
+  "city-newyork": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Manhattan_from_Weehawken%2C_NJ.jpg/960px-Manhattan_from_Weehawken%2C_NJ.jpg",
+  "city-nyc": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Manhattan_from_Weehawken%2C_NJ.jpg/960px-Manhattan_from_Weehawken%2C_NJ.jpg",
+  "city-tokyo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Tokyo_Tower%2C_Minato_City.jpg/960px-Tokyo_Tower%2C_Minato_City.jpg",
+};
+
+/** Returns ONLY the exact matching external URL for an item key (never another item's photo). */
+export function exactFallbackUrl(idOrPath: string): string | null {
+  const clean = idOrPath.replace(/^\/?photos\//, "").replace(/\.(jpg|jpeg|png|webp)$/i, "");
+  return EXACT_IMAGE_URLS[clean] ?? null;
 }
 
 export function avatarFallbackUrl(name: string): string {

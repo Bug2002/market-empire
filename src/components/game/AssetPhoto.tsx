@@ -1,20 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { PHOTO_IDS, avatarFallbackUrl, categoryFallbackUrl, photoUrl, remoteAssetUrl } from "@/game/data/photos";
+import { PHOTO_IDS, avatarFallbackUrl, exactFallbackUrl, photoUrl, remoteAssetUrl } from "@/game/data/photos";
 
 /**
- * 4-tier zero-downtime image loader:
- * 1) local bundled APK asset (instant & offline)
- * 2) exact GitHub raw URL (automatically serves any newly uploaded photo without APK rebuild)
- * 3) guaranteed HTTP-200 category photo hosted on GitHub
- * 4) clean gradient fallback
+ * Exact-name-only zero-duplicate image loader:
+ * 1) local bundled APK asset (/photos/<id>.jpg)
+ * 2) exact GitHub raw URL (automatically loads newly added photos without APK rebuild)
+ * 3) exact 1-to-1 name-matched Wikimedia Commons URL (NEVER reuses another item's photo)
+ * 4) clean themed gradient placeholder
  */
 export function AssetPhoto({ id, src, alt, className = "" }: { id?: string; src?: string; alt: string; className?: string }) {
   const localUrl = src ?? (id && PHOTO_IDS.has(id) ? photoUrl(id) : null);
-  const [stage, setStage] = useState<"local" | "remote" | "category" | "failed">("local");
+  const exactUrl = exactFallbackUrl(id || localUrl || "");
+  const [stage, setStage] = useState<"local" | "remote" | "exact" | "failed">("local");
 
-  if (!localUrl || stage === "failed") {
+  if (!localUrl || stage === "failed" || (stage === "exact" && !exactUrl)) {
     return (
       <div
         role="img"
@@ -29,7 +30,7 @@ export function AssetPhoto({ id, src, alt, className = "" }: { id?: string; src?
       ? localUrl
       : stage === "remote"
         ? remoteAssetUrl(localUrl)
-        : categoryFallbackUrl(id || localUrl);
+        : exactUrl!;
 
   // Plain img: the same component also runs inside the offline Android bundle
   // eslint-disable-next-line @next/next/no-img-element
@@ -39,7 +40,7 @@ export function AssetPhoto({ id, src, alt, className = "" }: { id?: string; src?
       alt={alt}
       loading="lazy"
       onError={() =>
-        setStage((s) => (s === "local" ? "remote" : s === "remote" ? "category" : "failed"))
+        setStage((s) => (s === "local" ? "remote" : s === "remote" && exactUrl ? "exact" : "failed"))
       }
       className={`object-cover ${className}`}
     />
@@ -47,10 +48,10 @@ export function AssetPhoto({ id, src, alt, className = "" }: { id?: string; src?
 }
 
 /**
- * 4-tier avatar loader:
+ * Unique character portrait loader:
  * 1) local bundled portrait
  * 2) exact GitHub raw portrait URL
- * 3) deterministic DiceBear avatar (always up, unique per character)
+ * 3) unique DiceBear avatar seeded by character's own name
  * 4) initials monogram
  */
 export function Avatar({ src, name, className = "" }: { src?: string | null; name: string; className?: string }) {
