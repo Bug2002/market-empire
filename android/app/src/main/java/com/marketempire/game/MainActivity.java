@@ -70,7 +70,10 @@ public class MainActivity extends Activity {
         if (p.endsWith(".html")) return "text/html";
         if (p.endsWith(".js")) return "text/javascript";
         if (p.endsWith(".css")) return "text/css";
-        if (p.endsWith(".jpg")) return "image/jpeg";
+        if (p.endsWith(".jpg") || p.endsWith(".jpeg")) return "image/jpeg";
+        if (p.endsWith(".png")) return "image/png";
+        if (p.endsWith(".webp")) return "image/webp";
+        if (p.endsWith(".svg")) return "image/svg+xml";
         return "application/octet-stream";
     }
 

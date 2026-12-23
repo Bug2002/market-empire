@@ -5,6 +5,7 @@ import { ArrowLeft, Send, Sparkles, CheckCheck } from "lucide-react";
 import type { GameState, Message, Thread } from "@/game/types";
 import { CHARACTER_MAP } from "@/game/data/characters";
 import { Badge } from "./ui";
+import { Avatar } from "./AssetPhoto";
 import { formatClock } from "@/game/utils";
 
 /** New answers show up after a short "typing" pause, longer for longer messages. */
@@ -81,11 +82,7 @@ export default function MessagesPanel({
       <div className="flex flex-col h-full min-h-0">
         <div className="flex items-center gap-2 pb-2.5 mb-2 border-b border-white/10 shrink-0">
           <button onClick={() => select(null)} className="p-1.5 rounded-lg bg-white/5 text-slate-300"><ArrowLeft size={15} /></button>
-          {active.avatar ? (
-            <img src={active.avatar} alt={active.senderName} className="w-9 h-9 rounded-full object-cover object-top border border-white/15" />
-          ) : (
-            <div className="w-9 h-9 rounded-full bg-emerald-400/20 text-emerald-300 font-bold flex items-center justify-center text-[13px]">{active.senderName.slice(0, 2)}</div>
-          )}
+          <Avatar src={active.avatar} name={active.senderName} className="w-9 h-9 rounded-full border border-white/15 shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-bold text-white truncate">{active.senderName}</p>
             <p className="text-[11px] text-slate-400 truncate">{active.role}</p>
@@ -183,11 +180,7 @@ export default function MessagesPanel({
         const last = t.messages[t.messages.length - 1];
         return (
           <button key={t.id} onClick={() => select(t.id)} className="w-full flex items-center gap-2.5 p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 text-left border border-white/5 transition">
-            {t.avatar ? (
-              <img src={t.avatar} alt={t.senderName} className="w-11 h-11 rounded-full object-cover object-top shrink-0 border border-white/10" />
-            ) : (
-              <div className="w-11 h-11 rounded-full bg-emerald-400/20 text-emerald-300 font-bold flex items-center justify-center text-[13px] shrink-0">{t.senderName.slice(0, 2)}</div>
-            )}
+            <Avatar src={t.avatar} name={t.senderName} className="w-11 h-11 rounded-full shrink-0 border border-white/10" />
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-1">
                 <p className={`text-[13px] truncate ${t.unread > 0 ? "font-extrabold text-white" : "font-semibold text-slate-200"}`}>{t.senderName}</p>

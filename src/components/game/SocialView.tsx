@@ -11,6 +11,7 @@ import { formatINR, getDateString } from "@/game/utils";
 import { isUnlocked } from "@/game/progression";
 import { Gate } from "./Missions";
 import { Badge, Meter, Modal, SectionCard } from "./ui";
+import { Avatar } from "./AssetPhoto";
 
 type ActionFn = (type: string, extra?: Record<string, any>) => void;
 
@@ -52,7 +53,7 @@ export default function SocialView({
           return (
             <button key={c.id} onClick={() => setProfileId(c.id)} className="shrink-0 w-16 flex flex-col items-center gap-1">
               <div className={`p-0.5 rounded-full ${met ? "bg-gradient-to-tr from-amber-400 via-rose-500 to-violet-500" : "bg-white/15"}`}>
-                <img src={c.avatar} alt={c.name} className="w-14 h-14 rounded-full object-cover object-top border-2 border-[#070b12]" />
+                <Avatar src={c.avatar} name={c.name} className="w-14 h-14 rounded-full border-2 border-[#070b12]" />
               </div>
               <span className="text-[11px] text-slate-300 truncate w-full text-center">{c.name.split(" ")[0]}</span>
             </button>
@@ -82,7 +83,7 @@ export default function SocialView({
               const unlocked = (state.reputation >= c.minReputation || n.met) && computeStageNumberOr(state) >= Math.min(c.unlockStage, n.met ? 1 : c.unlockStage);
               return (
                 <div key={c.id} className={`rounded-2xl bg-[#101a2a] border ${n.met ? "border-rose-400/25" : "border-white/10"} p-3 flex gap-3 cursor-pointer hover:border-rose-400/40 transition`} onClick={() => setProfileId(c.id)}>
-                  <img src={c.avatar} alt={c.name} className={`w-20 h-24 rounded-xl object-cover object-top shrink-0 ${!n.met && !unlocked ? "grayscale opacity-70" : ""}`} />
+                  <Avatar src={c.avatar} name={c.name} className={`w-20 h-24 rounded-xl shrink-0 ${!n.met && !unlocked ? "grayscale opacity-70" : ""}`} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
                       <h3 className="text-[13px] font-bold text-white">{c.name}, {c.age}</h3>
@@ -133,11 +134,7 @@ export default function SocialView({
             return (
               <SectionCard key={p.id} className="space-y-2 !p-3">
                 <div className="flex items-center gap-2.5">
-                  {avatar ? (
-                    <img src={avatar} alt={authorName} className="w-10 h-10 rounded-full object-cover object-top" />
-                  ) : (
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-400 to-violet-600 text-white font-bold flex items-center justify-center text-[13px]">{authorName.slice(0, 2)}</div>
-                  )}
+                  <Avatar src={avatar} name={authorName} className="w-10 h-10 rounded-full shrink-0" />
                   <div>
                     <p className="text-[13px] font-bold text-white">{authorName}</p>
                     <p className="text-[11px] text-slate-400">{isPlayer ? `Reputation ${Math.round(state.reputation)}` : def?.profession} • Day {p.day}</p>
@@ -266,7 +263,7 @@ function NpcProfileContent({
     return (
       <div className="space-y-3">
         <div className="flex gap-3">
-          <img src={def.avatar} alt={def.name} className="w-24 h-32 rounded-2xl object-cover object-top border border-white/10" />
+          <Avatar src={def.avatar} name={def.name} className="w-24 h-32 rounded-2xl border border-white/10 shrink-0" />
           <div className="flex-1 space-y-1.5 text-[13px]">
             <Badge tone={def.romanceCapable ? "purple" : "blue"}>{def.romanceCapable ? "Open to friendship (and possibly romance)" : "Friendship & professional circles only"}</Badge>
             <p className="text-slate-300 leading-relaxed">{def.lifestyle}</p>
@@ -295,7 +292,7 @@ function NpcProfileContent({
     <div className="space-y-3">
       {/* Photo + identity */}
       <div className="flex gap-3">
-        <img src={def.avatar} alt={def.name} className="w-24 h-32 rounded-2xl object-cover object-top border border-white/10 shrink-0" />
+        <Avatar src={def.avatar} name={def.name} className="w-24 h-32 rounded-2xl border border-white/10 shrink-0" />
         <div className="flex-1 min-w-0 space-y-1.5">
           <div className="flex items-center gap-1.5 flex-wrap">
             <Badge tone="purple">{STAGE_LABELS[n.stage]}</Badge>
