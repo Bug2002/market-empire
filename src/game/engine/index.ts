@@ -140,6 +140,7 @@ import {
   resolveFlashEvent,
   sendMoneyToMaa,
 } from "./thrills";
+import { dailyRealismTick } from "./realism";
 import { buyTools, dailyHeat, guessCode, hireLawyer, listFile, quitHack, startHack, tickDarkWeb, withdrawDark } from "./hacking";
 import { billSignals, buySignal, changePower, cancelRenewal, reconcileSignals, sellAllAuto, setAuto, setMarkets, setPayout, subscribe, tickSignals } from "./signals";
 import { advanceMissions, FEATURE_NAMES, lockedFeature, recordAction, unlockLevel } from "../progression";
@@ -454,6 +455,7 @@ function onNewDay(state: GameState) {
   dailyCaCheck(state);
   dailyExtrasTick(state);
   dailyThrillsTick(state);
+  dailyRealismTick(state);
   dailyMiningUpkeep(state);
   if (state.day % 7 === 0) tickStartupsWeekly(state);
   if (state.day % 30 === 0) {

@@ -13,6 +13,7 @@ import { CA_ANNUAL_FEE, CA_NAME, estimateTaxSummary } from "@/game/engine/ca";
 import { BankingExtras, FilteredBankStatement } from "./BankingExtras";
 import { ThrillsCard } from "./ThrillsCard";
 import { FlexCard } from "./FlexCard";
+import { getCreditBreakdown, getInflationMultiplier, getWeather } from "@/game/engine/realism";
 import { computeNetWorth, computeStageNumber, formatINR, formatClock, getDateString, STAGES } from "@/game/utils";
 import { pushBackHandler } from "@/lib/native";
 import { isUnlocked, tabFeature } from "@/game/progression";
@@ -174,7 +175,7 @@ export default function PhoneOverlay({
                   </div>
                   <div className="text-right">
                     <p className="text-3xl font-black text-white leading-none">{formatClock(state.minuteOfDay).split(" ")[0]}</p>
-                    <p className="text-[11px] text-slate-400 mt-1">32°C • {state.regime}</p>
+                    <p className="text-[11px] text-slate-400 mt-1">{getWeather(state).tempC}°C • {getWeather(state).label}</p>
                   </div>
                 </div>
                 <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between">
@@ -269,11 +270,28 @@ export default function PhoneOverlay({
                       <p className="text-[11px] opacity-80 mt-2">Bank balance, earns 4% a year</p>
                       <p className="text-2xl font-extrabold font-mono-num mt-0.5">{formatINR(state.bank)}</p>
                       <p className="text-[13px] mt-1">Cash in hand {formatINR(state.cash)}</p>
-                      <div className="mt-3 pt-3 border-t border-white/20 flex justify-between text-[12px]">
-                        <span>Credit Score: <b>{state.creditScore}</b>/850</span>
-                        <span>Living costs a day: <b>{formatINR(living.total)}</b></span>
+                      <div className="mt-3 pt-3 border-t border-white/20 flex justify-between text-[11px] opacity-90 font-mono-num">
+                        <span>4532 •••• •••• 8842</span>
+                        <span>UPI: {state.playerName.toLowerCase().replace(/[^a-z]/g, "").slice(0, 10) || "player"}@shakti</span>
+                      </div>
+                      <div className="mt-2 flex justify-between text-[12px]">
+                        <span>CIBIL: <b>{state.creditScore}</b>/850 ({getCreditBreakdown(state).tier})</span>
+                        <span>Inflation: <b>{getInflationMultiplier(state).toFixed(2)}×</b></span>
                       </div>
                     </div>
+
+                    <SectionCard className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-[13px] font-bold text-white">CIBIL Score Breakdown</h4>
+                        <span className="text-[11px] font-bold text-emerald-300">{getCreditBreakdown(state).tier}</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5 text-[11px] bg-white/5 rounded-xl p-2 text-center">
+                        <div><span className="text-slate-400 block">Payments</span><b className="text-white">{getCreditBreakdown(state).paymentHistory}</b></div>
+                        <div><span className="text-slate-400 block">Card Used</span><b className="text-white">{getCreditBreakdown(state).utilizationPct}%</b></div>
+                        <div><span className="text-slate-400 block">Tax Status</span><b className="text-white">{getCreditBreakdown(state).taxStatus}</b></div>
+                      </div>
+                      <p className="text-[11px] text-slate-400">{getCreditBreakdown(state).tip}</p>
+                    </SectionCard>
 
                     <SectionCard className="space-y-2">
                       <h4 className="text-sm font-bold text-white">Move money</h4>
