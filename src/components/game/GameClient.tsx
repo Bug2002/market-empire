@@ -28,6 +28,7 @@ import HackView from "./HackView";
 import { TradeResult } from "./TradeResult";
 import { Gate, LevelUp, MissionBar, MissionsModal } from "./Missions";
 import { IS_NATIVE, pushBackHandler } from "@/lib/native";
+import { isMuted, setMuted, sfxError, sfxSuccess } from "@/lib/sfx";
 
 type MainTab = "life" | "markets" | "empire" | "lifestyle" | "social";
 const EMPIRE_TABS = [["ailab", "AI Lab"], ["startups", "Startups"], ["mining", "Mining"], ["business", "Company"], ["hacking", "Dark Web"]] as const;
@@ -55,6 +56,8 @@ export default function GameClient() {
   const [newLifeName, setNewLifeName] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"loading" | "saved" | "saving">("loading");
+  const [sfxMuted, setSfxMuted] = useState(false);
+  useEffect(() => { setSfxMuted(isMuted()); }, []);
   const [nwCompact, setNwCompact] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
@@ -66,6 +69,7 @@ export default function GameClient() {
 
   const pushToast = useCallback((ok: boolean, text: string) => {
     if (!text || text === "Read") return;
+    if (ok) sfxSuccess(); else sfxError();
     const id = Date.now() + Math.floor(Math.random() * 999);
     setToasts((prev) => [...prev.slice(-2), { id, ok, text }]);
     setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 2600);
@@ -273,8 +277,18 @@ export default function GameClient() {
     { id: "social", label: "People", icon: Users },
   ].filter((n) => { const need = tabNeeds[n.id as MainTab]; return !need || isUnlocked(state, need); }) as { id: MainTab; label: string; icon: any }[];
 
+  const hourNow = Math.floor(state.minuteOfDay / 60);
+  const ambientBg =
+    hourNow >= 5 && hourNow < 11
+      ? "bg-gradient-to-b from-[#0b1726] via-[#070d16] to-[#05080e]"
+      : hourNow >= 11 && hourNow < 17
+        ? "bg-gradient-to-b from-[#0a1a2b] via-[#060e18] to-[#05080e]"
+        : hourNow >= 17 && hourNow < 20
+          ? "bg-gradient-to-b from-[#1e1220] via-[#0c101b] to-[#05080e]"
+          : "bg-[#05080e]";
+
   return (
-    <div className="min-h-dvh w-full flex items-center justify-center gap-7 md:px-4 md:py-2 bg-[#05080e]">
+    <div className={`min-h-dvh w-full flex items-center justify-center gap-7 md:px-4 md:py-2 transition-colors duration-1000 ${ambientBg}`}>
       {/* Desktop Left Showcase */}
       <aside className="hidden xl:flex w-[300px] shrink-0 flex-col gap-4">
         <div>
@@ -521,6 +535,18 @@ export default function GameClient() {
             <button onClick={() => { setSettingsOpen(false); setRulesOpen(true); }} className="p-3 rounded-xl bg-white/5 border border-white/10 text-left flex items-center gap-3">
               <HelpCircle size={18} className="text-sky-300" />
               <div><p className="text-[13px] font-bold text-white">How to play</p><p className="text-[11px] text-slate-400">The basics, and a short guide to everything you have opened</p></div>
+            </button>
+            <button
+              onClick={() => {
+                const next = !sfxMuted;
+                setMuted(next);
+                setSfxMuted(next);
+                if (!next) sfxSuccess();
+              }}
+              className="p-3 rounded-xl bg-white/5 border border-white/10 text-left flex items-center justify-between gap-3"
+            >
+              <div><p className="text-[13px] font-bold text-white">Sound & Haptics</p><p className="text-[11px] text-slate-400">UPI chime, alerts & touch feedback</p></div>
+              <span className={`px-3 py-1 rounded-full text-[11px] font-bold ${sfxMuted ? "bg-white/10 text-slate-400" : "bg-emerald-400 text-slate-950"}`}>{sfxMuted ? "Muted" : "On"}</span>
             </button>
             <button
               onClick={() => {
