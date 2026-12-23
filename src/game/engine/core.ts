@@ -79,9 +79,9 @@ export function addMessageToThread(
   const npc = CHARACTER_MAP[threadId];
   const th = ensureThread(state, {
     id: threadId,
-    senderName: meta?.senderName || npc?.name || (threadId === "maa" ? "Maa (Kiranben)" : threadId === "rajesh" ? "Rajeshbhai Patel" : threadId === "bank" ? "Shakti Bank Notifications" : threadId === "corp" ? "Investor Relations (Simulated)" : threadId),
-    role: meta?.role || npc?.profession || (threadId === "maa" ? "Family • Ahmedabad" : threadId === "rajesh" ? "Neighbour & Retired Trader" : "Simulated Corporate Desk"),
-    category: meta?.category || (npc ? "ROMANCE_SOCIAL" : threadId === "maa" ? "FAMILY" : threadId === "bank" ? "BANKING" : "BUSINESS"),
+    senderName: meta?.senderName || npc?.name || (threadId === "maa" ? "Maa (Kiranben)" : threadId === "rajesh" ? "Mom and Dad" : threadId === "bank" ? "Shakti Bank Notifications" : threadId === "corp" ? "Investor Relations (Simulated)" : threadId),
+    role: meta?.role || npc?.profession || (threadId === "maa" ? "Family • Ahmedabad" : threadId === "rajesh" ? "Family • Home" : "Simulated Corporate Desk"),
+    category: meta?.category || (npc ? "ROMANCE_SOCIAL" : threadId === "maa" || threadId === "rajesh" ? "FAMILY" : threadId === "bank" ? "BANKING" : "BUSINESS"),
     avatar: meta?.avatar || npc?.avatar,
   });
   th.messages.push({
@@ -251,7 +251,7 @@ export function checkMilestonesAndSocialTriggers(state: GameState) {
   // Gentle mentor support during crash
   if (state.regime === "Market Crash" && !hit(`crash-tip-${Math.floor(state.day / 30)}`)) {
     mark(`crash-tip-${Math.floor(state.day / 30)}`);
-    addMessageToThread(state, "rajesh", `Markets look scary today (${state.regime}). Rajeshbhai advice: don't use borrowed money to catch falling knives. Liquidity is king in Ahmedabad and everywhere.`);
+    addMessageToThread(state, "rajesh", `Markets look scary today (${state.regime}). Mom and Dad's advice: don't use borrowed money to catch falling knives. Stay safe and keep savings handy.`);
     if (state.npcs.meera?.met) addMessageToThread(state, "meera", `Crash regimes aren't the time for ego. Check your unrealised losses and margin risk.`);
   }
   void formatINR;

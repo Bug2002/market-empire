@@ -182,7 +182,7 @@ export function BankingExtras({ state, onAction }: { state: GameState; onAction:
       {ch && (
         <SectionCard className="space-y-2">
           <div className="flex items-center justify-between">
-            <h4 className="text-[13px] font-bold text-white">Rajeshbhai Challenge</h4>
+            <h4 className="text-[13px] font-bold text-white">Mom and Dad Challenge</h4>
             <span className="text-[11px] font-bold text-amber-300">+{formatINR(ch.reward)}</span>
           </div>
           <p className="text-[12px] text-slate-300">{ch.title}</p>

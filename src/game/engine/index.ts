@@ -327,10 +327,10 @@ export function createInitialState(playerName = "Aarav Patel", saveKey = DEFAULT
     role: "Family • Ghatlodia, Ahmedabad",
     category: "FAMILY",
   });
-  addMessageToThread(state, "rajesh", "Kem cho beta! I live in the next lane. Heard you're starting to read about shares. When you have free Saturday evening, come over — I'll show you how cycles work, no tips, only wisdom.", false, {
-    senderName: "Rajeshbhai Patel",
-    role: "Neighbour • Retired Trader",
-    category: "BUSINESS",
+  addMessageToThread(state, "rajesh", "Kem cho beta! Heard you're starting to learn about shares. Whenever you're free this Saturday, come home for dinner — Dad will share what he learned over the years, no tips, only wisdom.", false, {
+    senderName: "Mom and Dad",
+    role: "Family • Home",
+    category: "FAMILY",
   });
 
   // Starter notifications & emails (all context-backed)
@@ -428,6 +428,13 @@ export function hydrateState(raw: GameState): GameState {
   merged.thrills = { ...defaultThrills(merged), ...(raw?.thrills || {}), ipos: Array.isArray(raw?.thrills?.ipos) ? raw.thrills.ipos : defaultThrills(merged).ipos, options: Array.isArray(raw?.thrills?.options) ? raw.thrills.options : [], ownedCollectibles: Array.isArray(raw?.thrills?.ownedCollectibles) ? raw.thrills.ownedCollectibles : [], rivals: Array.isArray(raw?.thrills?.rivals) && raw.thrills.rivals.length ? raw.thrills.rivals : defaultThrills(merged).rivals };
   merged.mining.landValue = merged.mining.landValue || 0;
   merged.mining.btcBlockReward = merged.mining.btcBlockReward || 3.125;
+  merged.threads = Array.isArray(merged.threads)
+    ? merged.threads.map((t) =>
+        t.id === "rajesh"
+          ? { ...t, senderName: "Mom and Dad", role: "Family • Home", category: "FAMILY" }
+          : t
+      )
+    : [];
   merged.valuesProfile = raw?.valuesProfile || def.valuesProfile;
   merged.equipped = { ...def.equipped, ...(raw?.equipped || {}) };
   merged.skills = { ...def.skills, ...(raw?.skills || {}) };
@@ -857,13 +864,13 @@ function runAction(inputState: GameState, action: GameAction): DispatchResponse 
         : /marry|girlfriend|wedding|girl/.test(lower) ? ["Who is she? Tell me her name first, then everything else", "I am not asking anything. But I am asking"]
         : poor ? ["Money comes and goes beta. Is your rent paid? Tell me honestly", "Your father also started with nothing. Eat on time, that's all I ask"]
         : ["Good, good. But are you sleeping properly?", "Mrs Shah next door asked about you today. I told her everything, sorry", "I showed your message to your father. He pretended not to smile", "Don't forget to wear something warm at night"];
-      const rajesh: string[] =
-        /profit|won|up|gain/.test(lower) ? ["Good! Now take some out and forget about it. That is the hard part", "Profit is only real when it is in the bank, beta"]
-        : /loss|lost|down|crash|fell/.test(lower) ? ["I lost my scooter money in 1992. I am still here. Tell me what you learned", "How much of your money was in it? That is the only question"]
-        : /buy|sell|tip|which|stock|crypto/.test(lower) ? ["No tips from me. But tell me why you like it, in one line", "If you cannot explain it to your mother, don't buy it"]
-        : ["Come over Saturday. My wife made too many bhajiya", "I was just reading the paper. Same news as 1995, different names", "Are you still staring at that screen? Go for a walk"];
+      const parents: string[] =
+        /profit|won|up|gain/.test(lower) ? ["Proud of you beta! Put some profit safely in the bank.", "Profit is only real when it is in the bank, beta — Dad agrees!"]
+        : /loss|lost|down|crash|fell/.test(lower) ? ["Don't worry beta, ups and downs happen. Tell us what you learned.", "Rest first, eat well, and keep your savings safe. We are always with you."]
+        : /buy|sell|tip|which|stock|crypto/.test(lower) ? ["No tips from us! Only invest what you truly understand.", "If you cannot explain it simply at the dinner table, skip it."]
+        : ["Come home this Saturday, Mom is making your favourite bhajiya!", "Dad was reading the morning paper and asking how your work is going.", "Are you still staring at that screen? Go for a walk and sleep on time!"];
       const business: string[] = /thank/.test(lower) ? ["Always. Your support made a real difference to the team"] : /how|update|going|news/.test(lower) ? ["Busy, in a good way. Two new customers this week, and one problem I'd rather not have", "Honestly, hiring is harder than building. But we're moving"] : /meet|call|visit/.test(lower) ? ["Yes, let's do it. Thursday afternoon works on my side"] : ["Good point. Let me talk to the team and come back to you", "Fair. I'll be straight with you about it on our next call", "Noted, and thank you for being direct"];
-      const pool = tid === "maa" ? maa : tid === "rajesh" ? rajesh : th.category === "BUSINESS" ? business : ["This is an automatic message service. Replies are not read."];
+      const pool = tid === "maa" ? maa : tid === "rajesh" ? parents : th.category === "BUSINESS" ? business : ["This is an automatic message service. Replies are not read."];
       const recent = th.messages.slice(-10).map((m) => m.body);
       const fresh = pool.filter((l) => !recent.includes(l));
       const from = fresh.length ? fresh : pool;
