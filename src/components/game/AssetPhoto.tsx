@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { PHOTO_IDS, photoUrl } from "@/game/data/photos";
+import { PHOTO_IDS, photoUrl, remoteAssetUrl } from "@/game/data/photos";
 
+/** Loads local bundled asset first (instant & offline), then falls back to GitHub raw URL, then clean gradient. */
 export function AssetPhoto({ id, src, alt, className = "" }: { id?: string; src?: string; alt: string; className?: string }) {
-  const [failed, setFailed] = useState(false);
-  const url = src ?? (id && PHOTO_IDS.has(id) ? photoUrl(id) : null);
-  if (!url || failed) {
+  const localUrl = src ?? (id && PHOTO_IDS.has(id) ? photoUrl(id) : null);
+  const [stage, setStage] = useState<"local" | "remote" | "failed">("local");
+
+  if (!localUrl || stage === "failed") {
     return (
       <div
         role="img"
@@ -15,20 +17,30 @@ export function AssetPhoto({ id, src, alt, className = "" }: { id?: string; src?
       />
     );
   }
+
+  const activeUrl = stage === "local" ? localUrl : remoteAssetUrl(localUrl);
   // Plain img: the same component also runs inside the offline Android bundle
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={url} alt={alt} loading="lazy" onError={() => setFailed(true)} className={`object-cover ${className}`} />;
+  return (
+    <img
+      src={activeUrl}
+      alt={alt}
+      loading="lazy"
+      onError={() => setStage((s) => (s === "local" ? "remote" : "failed"))}
+      className={`object-cover ${className}`}
+    />
+  );
 }
 
 export function Avatar({ src, name, className = "" }: { src?: string | null; name: string; className?: string }) {
-  const [failed, setFailed] = useState(false);
+  const [stage, setStage] = useState<"local" | "remote" | "failed">("local");
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() || "")
     .join("");
-  if (!src || failed) {
+  if (!src || stage === "failed") {
     return (
       <div
         role="img"
@@ -39,6 +51,15 @@ export function Avatar({ src, name, className = "" }: { src?: string | null; nam
       </div>
     );
   }
+  const activeUrl = stage === "local" ? src : remoteAssetUrl(src);
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={name} loading="lazy" onError={() => setFailed(true)} className={`object-cover object-top ${className}`} />;
+  return (
+    <img
+      src={activeUrl}
+      alt={name}
+      loading="lazy"
+      onError={() => setStage((s) => (s === "local" ? "remote" : "failed"))}
+      className={`object-cover object-top ${className}`}
+    />
+  );
 }

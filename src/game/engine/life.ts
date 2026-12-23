@@ -26,7 +26,7 @@ import {
   computeMaxGarageSlots,
   getVehicleResale,
 } from "../utils";
-import { moveBank } from "./bank";
+import { moveBank, spendBank } from "./bank";
 import { isAsleep, replyTo, spontaneousText } from "./chat";
 import {
   addCalendarItem,
@@ -65,12 +65,12 @@ export function buyFashion(state: GameState, args: { itemId: string; express?: b
   const fee = item.price >= 5000 ? 0 : 79;
   const expressFee = args.express ? (item.price >= 50000 ? 4999 : 399) : 0;
   const total = item.price + fee + expressFee;
-  if (state.cash < total) return { ok: false, message: `Need ${formatINR(total)} for ${item.brand} ${item.name}${args.express ? " (express delivery)" : ""}.` };
-  state.cash -= total;
+  const err = spendBank(state, total, `Online order: ${item.brand} ${item.name}`);
+  if (err) return { ok: false, message: err };
   const hours = args.express ? Math.max(2, Math.round(item.deliveryHours * 0.3)) : item.deliveryHours;
   const absMin = (state.day - 1) * 1440 + state.minuteOfDay + hours * 60;
   state.deliveries.push({ id: uid("del"), kind: "FASHION", itemId: item.id, label: `${item.brand} ${item.name}`, arriveAtAbsMin: absMin, cost: total });
-  return { ok: true, message: `Ordered ${item.brand} ${item.name} (${formatINR(total)}). Estimated delivery in ${hours}h — track it and receive a phone notification.` };
+  return { ok: true, message: `Ordered ${item.brand} ${item.name} (${formatINR(total)} paid from bank). Estimated delivery in ${hours}h.` };
 }
 
 export function buyElectronic(state: GameState, args: { itemId: string; express?: boolean }): Res {
@@ -79,12 +79,12 @@ export function buyElectronic(state: GameState, args: { itemId: string; express?
   const shipFee = item.price > 50000 ? 0 : 199;
   const expressFee = args.express ? Math.round(item.price * 0.04) : 0;
   const total = item.price + shipFee + expressFee;
-  if (state.cash < total) return { ok: false, message: `Insufficient funds (${formatINR(total)} required).` };
-  state.cash -= total;
+  const err = spendBank(state, total, `Online order: ${item.brand} ${item.name}`);
+  if (err) return { ok: false, message: err };
   const hours = args.express ? Math.max(3, Math.round(item.deliveryHours * 0.35)) : item.deliveryHours;
   const absMin = (state.day - 1) * 1440 + state.minuteOfDay + hours * 60;
   state.deliveries.push({ id: uid("del"), kind: "ELECTRONIC", itemId: item.id, label: `${item.brand} ${item.name}`, arriveAtAbsMin: absMin, cost: total });
-  return { ok: true, message: `${item.name} dispatched from store! Arrives in ~${hours} game hours (${formatINR(total)} paid).` };
+  return { ok: true, message: `${item.name} dispatched from store! Arrives in ~${hours} game hours (${formatINR(total)} paid from bank).` };
 }
 
 export function tickDeliveries(state: GameState) {
@@ -600,8 +600,8 @@ export function travelCity(state: GameState, args: { cityId: string; mode?: "ECO
     cost = state.privateJetOwned ? 450000 : Math.max(180000, Math.round(c.ticketCost * 18));
     hours = Math.max(1.5, Math.round(c.travelHours * 0.55));
   }
-  if (state.cash < cost) return { ok: false, message: `Flight/travel cost is ${formatINR(cost)}.` };
-  state.cash -= cost;
+  const err = spendBank(state, cost, `Travel booking: ${c.name} (${mode})`);
+  if (err) return { ok: false, message: err };
   advance(Math.round(hours * 60));
   state.currentCity = c.id;
   state.unlockedLocations = Array.from(new Set([...state.unlockedLocations, c.id]));

@@ -559,7 +559,26 @@ export interface HackState {
   last: { target: string; won: boolean; coins: number; files: string[] } | null;
 }
 
+export interface TaxFiling {
+  year: number;
+  day: number;
+  income: number;
+  taxPaid: number;
+  caFee: number;
+  deductionSaved: number;
+  withCa: boolean;
+}
+
+export interface CaState {
+  hired: boolean;
+  name: string;
+  feeAnnual: number;
+  lastFiledDay: number;
+  taxHistory: TaxFiling[];
+}
+
 export interface GameState {
+  ca: CaState;
   hack: HackState;
   bankLog: { day: number; minute: number; label: string; amount: number; balance: number }[];
   wroteFirstDay?: number;

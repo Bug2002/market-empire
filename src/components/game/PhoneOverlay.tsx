@@ -9,6 +9,7 @@ import {
 import type { GameState } from "@/game/types";
 import { ELECTRONICS, JOB_ROLES } from "@/game/data/lifestyle";
 import { dailyLivingCostEstimate } from "@/game/engine/life";
+import { CA_ANNUAL_FEE, CA_NAME, estimateTaxSummary } from "@/game/engine/ca";
 import { computeNetWorth, computeStageNumber, formatINR, formatClock, getDateString, STAGES } from "@/game/utils";
 import { pushBackHandler } from "@/lib/native";
 import { isUnlocked, tabFeature } from "@/game/progression";
@@ -279,7 +280,7 @@ export default function PhoneOverlay({
                         <button onClick={() => onAction("TRANSFER", { from: "cash", to: "bank", amount: Number(moveAmt) })} className="py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-sm font-bold">Put in bank</button>
                         <button onClick={() => onAction("TRANSFER", { from: "bank", to: "cash", amount: Number(moveAmt) })} className="py-2.5 rounded-xl bg-white/10 text-white text-sm font-bold">Take out</button>
                       </div>
-                      <p className="text-[12px] text-slate-400">Shopping and buying shares use cash. If cash runs out, bills are paid from the bank.</p>
+                      <p className="text-[12px] text-slate-400">Local spots, gym & daily living use cash. Online orders, subscriptions, travel & taxes use your bank account.</p>
                     </SectionCard>
 
                     <SectionCard className="space-y-2">
@@ -329,6 +330,47 @@ export default function PhoneOverlay({
                         <div key={l.id} className="bg-white/5 rounded-lg p-2 text-[11px] text-slate-300">Remaining principal {formatINR(l.principal, true)} • EMI {formatINR(l.emiMonthly, true)}/mo ({l.remainingMonths} months left)</div>
                       ))}
                     </SectionCard>
+
+                    {(() => {
+                      const tax = estimateTaxSummary(state);
+                      const alreadyFiled = state.ca.taxHistory.some((f) => f.year === tax.year);
+                      return (
+                        <SectionCard className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <h4 className="text-[13px] font-bold text-white">CA & Tax Filing (ITR)</h4>
+                            <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${state.ca.hired ? "bg-emerald-400/20 text-emerald-300" : "bg-white/10 text-slate-300"}`}>
+                              {state.ca.hired ? "CA Active" : "Self Filing"}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-400">
+                            {state.ca.hired
+                              ? `${CA_NAME} optimizes deductions (~22% legal tax savings).`
+                              : `Hire ${CA_NAME} (${formatINR(CA_ANNUAL_FEE)}/yr from bank) to save ~22% on annual ITR and boost credit score.`}
+                          </p>
+                          <div className="grid grid-cols-2 gap-2 text-[12px] bg-white/5 rounded-xl p-2.5">
+                            <div><span className="text-slate-400 block text-[11px]">Est. Income (Y{tax.year})</span><span className="text-white font-bold font-mono-num">{formatINR(tax.estimatedIncome, true)}</span></div>
+                            <div><span className="text-slate-400 block text-[11px]">Tax Payable</span><span className={`font-bold font-mono-num ${tax.taxPayable > 0 ? "text-amber-300" : "text-emerald-300"}`}>{formatINR(tax.taxPayable)}</span></div>
+                            {tax.deductionSaved > 0 && <div className="col-span-2 text-[11px] text-emerald-300">CA deduction savings: {formatINR(tax.deductionSaved)}</div>}
+                          </div>
+                          <div className="flex gap-2">
+                            {state.ca.hired ? (
+                              <button onClick={() => onAction("CA_FIRE")} className="px-3 py-2 rounded-xl bg-white/10 text-slate-200 text-[12px] font-bold">End CA</button>
+                            ) : (
+                              <button onClick={() => onAction("CA_HIRE")} className="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-[12px] font-bold">Hire CA ({formatINR(CA_ANNUAL_FEE, true)})</button>
+                            )}
+                            <button disabled={alreadyFiled} onClick={() => onAction("CA_FILE_TAX")} className="flex-1 py-2 rounded-xl bg-emerald-400 disabled:bg-white/10 disabled:text-slate-400 text-slate-950 text-[12px] font-bold">
+                              {alreadyFiled ? `Year ${tax.year} Filed` : `File ITR (Year ${tax.year})`}
+                            </button>
+                          </div>
+                          {state.ca.taxHistory.slice(0, 3).map((f) => (
+                            <div key={f.year} className="flex justify-between text-[11px] text-slate-300 bg-white/5 rounded-lg px-2.5 py-1.5">
+                              <span>Year {f.year} • Day {f.day}{f.withCa ? " • CA" : ""}</span>
+                              <span className="font-mono-num font-bold text-white">{formatINR(f.taxPaid)}</span>
+                            </div>
+                          ))}
+                        </SectionCard>
+                      );
+                    })()}
 
                     <SectionCard>
                       <h4 className="text-[13px] font-bold text-white mb-2">Transaction Ledger</h4>

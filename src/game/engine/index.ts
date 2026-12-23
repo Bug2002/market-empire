@@ -116,6 +116,7 @@ import {
 
 import { dailyLongTerm, investLongTerm, reconcileLongTerm, sellLongTerm, setMonthly } from "./longTerm";
 import { transfer, type Purse } from "./bank";
+import { CA_ANNUAL_FEE, CA_NAME, dailyCaCheck, fileTaxReturn, fireCa, hireCa } from "./ca";
 import { buyTools, dailyHeat, guessCode, hireLawyer, listFile, quitHack, startHack, tickDarkWeb, withdrawDark } from "./hacking";
 import { billSignals, buySignal, changePower, cancelRenewal, reconcileSignals, sellAllAuto, setAuto, setMarkets, setPayout, subscribe, tickSignals } from "./signals";
 import { advanceMissions, FEATURE_NAMES, lockedFeature, recordAction, unlockLevel } from "../progression";
@@ -169,9 +170,10 @@ export function createInitialState(playerName = "Aarav Patel", saveKey = DEFAULT
     minuteOfDay: 495, // 08:15 AM IST
     totalMinutes: 495,
     speed: 1,
-    cash: 38000,
-    bank: 0,
+    cash: 12000,
+    bank: 26000,
     bankLog: [],
+    ca: { hired: false, name: CA_NAME, feeAnnual: CA_ANNUAL_FEE, lastFiledDay: 0, taxHistory: [] },
     hack: { wins: 0, tools: 0, heat: 0, wallet: 0, sold: 0, files: [], ready: {}, job: null, last: null },
     longTerm: { monthly: 0, nextDay: 0, earned: 0, startedDay: 0, holdings: [] },
     startingCapital: 38000,
@@ -394,6 +396,7 @@ export function hydrateState(raw: GameState): GameState {
     if (x.autoQty && x.borrowed && held && held.borrowed === undefined) held.borrowed = x.borrowed;
   }
   merged.mining = { ...def.mining, ...(raw?.mining || {}) };
+  merged.ca = { ...def.ca, ...(raw?.ca || {}), taxHistory: Array.isArray(raw?.ca?.taxHistory) ? raw.ca.taxHistory : [] };
   merged.mining.landValue = merged.mining.landValue || 0;
   merged.mining.btcBlockReward = merged.mining.btcBlockReward || 3.125;
   merged.valuesProfile = raw?.valuesProfile || def.valuesProfile;
@@ -421,6 +424,7 @@ function onNewDay(state: GameState) {
   billSignals(state);
   dailyLongTerm(state);
   dailyHeat(state);
+  dailyCaCheck(state);
   dailyMiningUpkeep(state);
   if (state.day % 7 === 0) tickStartupsWeekly(state);
   if (state.day % 30 === 0) {
@@ -656,10 +660,13 @@ function runAction(inputState: GameState, action: GameAction): DispatchResponse 
       return wrap({ ok: true, message: "Saved entry to your trading journal." });
     }
 
-    // Banking
+    // Banking & CA
     case "OPEN_FD": return wrap(openFixedDeposit(state, { amount: Number(action.amount), months: Number(action.months) }));
     case "BREAK_FD": return wrap(breakFixedDeposit(state, { id: String(action.id) }));
     case "TAKE_LOAN": return wrap(takePersonalLoan(state, { principal: Number(action.principal) }));
+    case "CA_HIRE": return wrap(hireCa(state));
+    case "CA_FIRE": return wrap(fireCa(state));
+    case "CA_FILE_TAX": return wrap(fileTaxReturn(state));
 
     // Lifestyle shopping
     case "BUY_FASHION": return wrap(buyFashion(state, { itemId: String(action.itemId), express: !!action.express }));

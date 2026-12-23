@@ -1,7 +1,10 @@
 /** Real photographs. Pexels photos use the Pexels License; the Wikimedia Commons photos below require credit. */
 export const PHOTO_IDS = new Set<string>(["mercedes-c","bmw-m4","audi-rs6","audi-etron","tesla-plaid","porsche-911","range-rover","lambo-huracan","ferrari-sf90","bentley-bentayga","rr-phantom","shared-pg","rented-room","studio-ahmedabad","1bhk-navrangpura","giftcity-apartment","ahmedabad-house","mumbai-penthouse","goa-villa","dubai-palm-villa","singapore-penthouse","london-mayfair","nyc-central-park","mumbai-private-estate","hnm-tee-white","zara-tee-olive","nike-tee-dri","zara-shirt-sky","levis-shirt-denim","armani-shirt-white","hugo-zara-trouser","levis-501","hnm-jeans-black","gucci-jeans","prada-trouser","nike-air-force","adidas-samba","nike-pegasus","gucci-ace","prada-oxford","lv-trainer","zara-bomber","levis-trucker","gucci-jacket","armani-blazer","dior-jacket","zara-suit","armani-suit","dior-suit","casio-style-watch","gucci-g-watch","lv-watch","prada-sunglasses","dior-sunglasses","lv-keepall","gucci-tote","used-ideapad","redmi-basic","galaxy-a55","pixel-9","galaxy-s25-ultra","iphone-16-pro","iphone-16-pro-max","hp-victus","lenovo-yoga","dell-xps","asus-tuf","asus-g16","macbook-pro","alienware-m18","lenovo-thinkpad-p1","single-monitor","triple-desk","workstation-rig","sony-display"]);
 
+export const GITHUB_ASSET_BASE = "https://raw.githubusercontent.com/Bug2002/market-empire/main/public";
+
 export const photoUrl = (id: string) => `/photos/${id}.jpg`;
+export const remoteAssetUrl = (path: string) => `${GITHUB_ASSET_BASE}${path.startsWith("/") ? path : `/${path}`}`;
 export const cityPhoto = (city: string) => photoUrl(`city-${city.toLowerCase().replace(/\s/g, "")}`);
 export const rigPhoto = (rigId: string, brand: string) =>
   photoUrl(rigId === "m66s" ? "miner-hydro" : brand.includes("Antminer") ? "miner-antminer" : "miner-farm");

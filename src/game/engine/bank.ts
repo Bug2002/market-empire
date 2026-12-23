@@ -17,6 +17,16 @@ export function moveBank(s: GameState, amount: number, label: string) {
   });
 }
 
+/** Strict bank debit for online/formal payments (records bank statement line). */
+export function spendBank(s: GameState, amount: number, label: string): string | null {
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  if (s.bank < amount - 0.01) {
+    return `Need ${formatINR(amount)} in your bank account (you have ${formatINR(s.bank)}). Deposit cash into Shakti Bank first.`;
+  }
+  moveBank(s, -amount, label);
+  return null;
+}
+
 const balance = (s: GameState, p: Purse) => (p === "cash" ? s.cash : p === "bank" ? s.bank : p === "wallet" ? s.signals.wallet : s.hack.wallet);
 const change = (s: GameState, p: Purse, by: number, label: string) => {
   if (p === "bank") moveBank(s, by, label);
