@@ -525,6 +525,50 @@ export default function GameClient() {
           </div>
 
           <div className="rounded-xl bg-white/5 p-3 space-y-2">
+            <p className="text-[13px] font-bold text-white flex items-center gap-1.5"><Download size={13} className="text-emerald-300" /> Backup / Restore Save</p>
+            <p className="text-[11px] text-slate-400">Export your save as JSON before switching phones, or restore a backup anytime.</p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => {
+                  const blob = new Blob([JSON.stringify(state)], { type: "application/json" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `market-empire-day-${state.day}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  pushToast(true, "Save backup exported!");
+                }}
+                className="flex-1 py-2 rounded-xl bg-emerald-400 text-slate-950 text-[12px] font-bold"
+              >
+                Export JSON
+              </button>
+              <label className="flex-1 py-2 rounded-xl bg-sky-400 text-slate-950 text-[12px] font-bold text-center cursor-pointer">
+                Import JSON
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    file.text().then((txt) => {
+                      try {
+                        const parsed = JSON.parse(txt);
+                        onAction("IMPORT_STATE", { save: parsed });
+                        setSettingsOpen(false);
+                      } catch {
+                        pushToast(false, "Invalid JSON save file.");
+                      }
+                    });
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-white/5 p-3 space-y-2">
             <p className="text-[13px] font-bold text-white flex items-center gap-1.5"><RotateCcw size={13} className="text-rose-300" /> Start a Brand-New Life</p>
             <p className="text-[11px] text-slate-400">Resets your save back to Day 1 in your Ghatlodia rented room with ₹38,000 savings.</p>
             <input value={newLifeName} onChange={(e) => setNewLifeName(e.target.value)} placeholder={`Name (default ${state.playerName})`} className="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-[13px] text-white" />

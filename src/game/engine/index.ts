@@ -117,6 +117,19 @@ import {
 import { dailyLongTerm, investLongTerm, reconcileLongTerm, sellLongTerm, setMonthly } from "./longTerm";
 import { transfer, type Purse } from "./bank";
 import { CA_ANNUAL_FEE, CA_NAME, dailyCaCheck, fileTaxReturn, fireCa, hireCa } from "./ca";
+import {
+  claimChallenge,
+  dailyExtrasTick,
+  defaultExtras,
+  fileBusinessGst,
+  investFund,
+  payCreditCardBill,
+  redeemFund,
+  setSip,
+  settleTaxNotice,
+  spendCreditCard,
+  toggleInsurance,
+} from "./extras";
 import { buyTools, dailyHeat, guessCode, hireLawyer, listFile, quitHack, startHack, tickDarkWeb, withdrawDark } from "./hacking";
 import { billSignals, buySignal, changePower, cancelRenewal, reconcileSignals, sellAllAuto, setAuto, setMarkets, setPayout, subscribe, tickSignals } from "./signals";
 import { advanceMissions, FEATURE_NAMES, lockedFeature, recordAction, unlockLevel } from "../progression";
@@ -174,6 +187,7 @@ export function createInitialState(playerName = "Aarav Patel", saveKey = DEFAULT
     bank: 26000,
     bankLog: [],
     ca: { hired: false, name: CA_NAME, feeAnnual: CA_ANNUAL_FEE, lastFiledDay: 0, taxHistory: [] },
+    extras: defaultExtras(),
     hack: { wins: 0, tools: 0, heat: 0, wallet: 0, sold: 0, files: [], ready: {}, job: null, last: null },
     longTerm: { monthly: 0, nextDay: 0, earned: 0, startedDay: 0, holdings: [] },
     startingCapital: 38000,
@@ -397,6 +411,7 @@ export function hydrateState(raw: GameState): GameState {
   }
   merged.mining = { ...def.mining, ...(raw?.mining || {}) };
   merged.ca = { ...def.ca, ...(raw?.ca || {}), taxHistory: Array.isArray(raw?.ca?.taxHistory) ? raw.ca.taxHistory : [] };
+  merged.extras = { ...defaultExtras(), ...(raw?.extras || {}), sips: Array.isArray(raw?.extras?.sips) && raw.extras.sips.length ? raw.extras.sips : defaultExtras().sips };
   merged.mining.landValue = merged.mining.landValue || 0;
   merged.mining.btcBlockReward = merged.mining.btcBlockReward || 3.125;
   merged.valuesProfile = raw?.valuesProfile || def.valuesProfile;
@@ -425,6 +440,7 @@ function onNewDay(state: GameState) {
   dailyLongTerm(state);
   dailyHeat(state);
   dailyCaCheck(state);
+  dailyExtrasTick(state);
   dailyMiningUpkeep(state);
   if (state.day % 7 === 0) tickStartupsWeekly(state);
   if (state.day % 30 === 0) {
@@ -667,6 +683,24 @@ function runAction(inputState: GameState, action: GameAction): DispatchResponse 
     case "CA_HIRE": return wrap(hireCa(state));
     case "CA_FIRE": return wrap(fireCa(state));
     case "CA_FILE_TAX": return wrap(fileTaxReturn(state));
+    case "CARD_SPEND": return wrap(spendCreditCard(state, Number(action.amount), String(action.label || "Card purchase")));
+    case "CARD_PAY_BILL": return wrap(payCreditCardBill(state, Number(action.amount)));
+    case "SIP_INVEST": return wrap(investFund(state, String(action.fundId), Number(action.amount)));
+    case "SIP_SET": return wrap(setSip(state, String(action.fundId), Number(action.monthly)));
+    case "SIP_STOP": return wrap(setSip(state, String(action.fundId), 0));
+    case "SIP_REDEEM": return wrap(redeemFund(state, String(action.fundId)));
+    case "INSURANCE_TOGGLE": return wrap(toggleInsurance(state, action.kind === "car" ? "car" : "health"));
+    case "GST_FILE": return wrap(fileBusinessGst(state));
+    case "TAX_NOTICE_SETTLE": return wrap(settleTaxNotice(state));
+    case "CHALLENGE_CLAIM": return wrap(claimChallenge(state));
+    case "IMPORT_STATE": {
+      const incoming = action.save as GameState | undefined;
+      if (!incoming || typeof incoming.day !== "number") return wrap({ ok: false, message: "Invalid save file." });
+      const next = hydrateState(incoming);
+      next.saveKey = state.saveKey;
+      next.revision = state.revision + 1;
+      return { ok: true, message: `Imported save (Day ${next.day}, ${next.playerName}).`, state: next };
+    }
 
     // Lifestyle shopping
     case "BUY_FASHION": return wrap(buyFashion(state, { itemId: String(action.itemId), express: !!action.express }));

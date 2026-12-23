@@ -10,6 +10,7 @@ import type { GameState } from "@/game/types";
 import { ELECTRONICS, JOB_ROLES } from "@/game/data/lifestyle";
 import { dailyLivingCostEstimate } from "@/game/engine/life";
 import { CA_ANNUAL_FEE, CA_NAME, estimateTaxSummary } from "@/game/engine/ca";
+import { BankingExtras, FilteredBankStatement } from "./BankingExtras";
 import { computeNetWorth, computeStageNumber, formatINR, formatClock, getDateString, STAGES } from "@/game/utils";
 import { pushBackHandler } from "@/lib/native";
 import { isUnlocked, tabFeature } from "@/game/progression";
@@ -283,16 +284,7 @@ export default function PhoneOverlay({
                       <p className="text-[12px] text-slate-400">Local spots, gym & daily living use cash. Online orders, subscriptions, travel & taxes use your bank account.</p>
                     </SectionCard>
 
-                    <SectionCard className="space-y-2">
-                      <h4 className="text-sm font-bold text-white">Deposits and withdrawals</h4>
-                      {state.bankLog.length === 0 && <p className="text-[13px] text-slate-400">Nothing yet. Money you move will show up here.</p>}
-                      {state.bankLog.slice(0, 15).map((l, i) => (
-                        <div key={`${l.day}-${l.minute}-${i}`} className="flex justify-between gap-3 text-[13px]">
-                          <span className="min-w-0"><span className="block text-slate-200">{l.label}</span><span className="block text-[12px] text-slate-500">Day {l.day}, {formatClock(l.minute)}</span></span>
-                          <span className={`font-bold font-mono-num shrink-0 ${l.amount >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{l.amount >= 0 ? "+" : "−"}{formatINR(Math.abs(l.amount))}</span>
-                        </div>
-                      ))}
-                    </SectionCard>
+                    <FilteredBankStatement state={state} />
 
                     <SectionCard className="text-[12px] text-slate-300 space-y-1">
                       <p className="font-bold text-white">Account Snapshot</p>
@@ -371,6 +363,8 @@ export default function PhoneOverlay({
                         </SectionCard>
                       );
                     })()}
+
+                    <BankingExtras state={state} onAction={onAction} />
 
                     <SectionCard>
                       <h4 className="text-[13px] font-bold text-white mb-2">Transaction Ledger</h4>

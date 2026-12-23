@@ -577,7 +577,48 @@ export interface CaState {
   taxHistory: TaxFiling[];
 }
 
+export interface SipPosition {
+  id: "nifty" | "midcap" | "gold";
+  name: string;
+  units: number;
+  invested: number;
+  nav: number;
+  monthly: number; // 0 = SIP off
+}
+
+export interface TaxNotice {
+  id: string;
+  day: number;
+  amount: number;
+  reason: string;
+  paid: boolean;
+}
+
+export interface MentorChallenge {
+  id: string;
+  title: string;
+  goal: number;
+  reward: number;
+  startDay: number;
+  kind: "BANK_DEPOSIT" | "WORK_COUNT" | "TRADE_COUNT" | "NET_WORTH";
+  baseline: number;
+  claimed: boolean;
+}
+
+export interface ExtrasState {
+  cardUsed: number;
+  cardCashback: number;
+  healthInsurance: boolean;
+  carInsurance: boolean;
+  lastGstDay: number;
+  taxNotice: TaxNotice | null;
+  sips: SipPosition[];
+  challenge: MentorChallenge | null;
+  lastBillMonth: number;
+}
+
 export interface GameState {
+  extras: ExtrasState;
   ca: CaState;
   hack: HackState;
   bankLog: { day: number; minute: number; label: string; amount: number; balance: number }[];
