@@ -6,6 +6,31 @@ export const GITHUB_ASSET_BASE = "https://raw.githubusercontent.com/Bug2002/mark
 export const photoUrl = (id: string) => `/photos/${id}.jpg`;
 export const remoteAssetUrl = (path: string) => `${GITHUB_ASSET_BASE}${path.startsWith("/") ? path : `/${path}`}`;
 export const cityPhoto = (city: string) => photoUrl(`city-${city.toLowerCase().replace(/\s/g, "")}`);
+
+/** Guaranteed HTTP-200 GitHub-hosted real photo fallback by category so no card is ever blank or broken. */
+export function categoryFallbackUrl(idOrPath: string): string {
+  const k = idOrPath.toLowerCase();
+  if (/mercedes|bmw|audi|tesla|porsche|range-rover|lambo|ferrari|bentley|rr-phantom/.test(k)) {
+    return `${GITHUB_ASSET_BASE}/photos/porsche-911.jpg`;
+  }
+  if (/iphone|galaxy|pixel|redmi|macbook|laptop|ideapad|victus|yoga|dell|asus|alienware|thinkpad|monitor|desk|workstation|sony|miner/.test(k)) {
+    return `${GITHUB_ASSET_BASE}/photos/iphone-16-pro.jpg`;
+  }
+  if (/goa/.test(k)) return `${GITHUB_ASSET_BASE}/photos/goa-villa.jpg`;
+  if (/dubai/.test(k)) return `${GITHUB_ASSET_BASE}/photos/dubai-palm-villa.jpg`;
+  if (/penthouse|mayfair|nyc|central-park|estate/.test(k)) return `${GITHUB_ASSET_BASE}/photos/mumbai-penthouse.jpg`;
+  if (/studio|1bhk|apartment|shared-pg/.test(k)) return `${GITHUB_ASSET_BASE}/photos/studio-ahmedabad.jpg`;
+  if (/rented-room/.test(k)) return `${GITHUB_ASSET_BASE}/photos/rented-room.jpg`;
+  if (/house|villa/.test(k)) return `${GITHUB_ASSET_BASE}/photos/dubai-palm-villa.jpg`;
+  if (/city-ahmedabad|city-gandhinagar/.test(k)) return `${GITHUB_ASSET_BASE}/photos/city-ahmedabad.jpg`;
+  if (/city-mumbai|city-bengaluru|city-delhi/.test(k)) return `${GITHUB_ASSET_BASE}/photos/city-mumbai.jpg`;
+  if (/city-/.test(k)) return `${GITHUB_ASSET_BASE}/photos/city-dubai.jpg`;
+  return `${GITHUB_ASSET_BASE}/images/empire-cover.jpg`;
+}
+
+export function avatarFallbackUrl(name: string): string {
+  return `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(name.trim() || "player")}`;
+}
 export const rigPhoto = (rigId: string, brand: string) =>
   photoUrl(rigId === "m66s" ? "miner-hydro" : brand.includes("Antminer") ? "miner-antminer" : "miner-farm");
 
