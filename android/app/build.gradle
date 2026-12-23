@@ -1,0 +1,25 @@
+plugins { id "com.android.application" }
+def ks = new Properties()
+def ksFile = rootProject.file("keystore/keystore.properties")
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+android {
+    namespace "com.marketempire.game"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.marketempire.game"
+        minSdk 26
+        targetSdk 35
+        versionCode 11
+        versionName "1.9.1"
+    }
+    signingConfigs {
+        release {
+            storeFile rootProject.file("keystore/release.jks")
+            storePassword ks["password"]
+            keyAlias "marketempire"
+            keyPassword ks["password"]
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
